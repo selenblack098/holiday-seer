@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Seer — Праздничный Провидец</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&family=Marck+Script&display=swap" rel="stylesheet" />
+
+  <script>
+    /* Раннее объявление умного загрузчика картинок, чтобы onerror не падал до загрузки основного скрипта */
+    function handleSmartImgError(img) {
+      const listRaw = img.getAttribute('data-fallback') || '';
+      const list = listRaw.split(',').map((s) => s.trim()).filter(Boolean);
+      const tried = parseInt(img.getAttribute('data-try-idx') || '0', 10);
+
+      if (tried < list.length) {
+        img.setAttribute('data-try-idx', String(tried + 1));
+        const nextSrc = list[tried];
+        if (img.getAttribute('src') !== nextSrc) {
+          img.src = nextSrc;
+          return;
+        }
+        handleSmartImgError(img);
+        return;
+      }
+
+      img.style.display = 'none';
+      const parent = img.parentElement;
+      if (parent) {
+        const fallbackSvg = parent.querySelector('.smart-fallback-svg');
+        if (fallbackSvg) fallbackSvg.classList.remove('hidden');
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --velvet: #6E1E28;
+      --burgundy-deep: #52071A;
+      --plum-dark: #1F1524;
+      --plum-mid: #4E2E6E;
+      --gold-warm: #F6BE5A;
+      --mistletoe: #3F6A4A;
+      --pine-deep: #0D2606;
+      --cream-sheet: #EBE6D1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(78, 46, 110, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(110, 30, 40, 0.35), transparent 45%),
+        #130D17;
+      color: var(--cream-sheet);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-script-hand {
+      font-family: 'Marck Script', cursive;
+    }
+
+    /* Мобильный фрейм 9:16 с золотистой окантовкой */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1F1524 0%, #3A1527 50%, #1F1524 100%);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), inset 0 0 0 2px rgba(246, 190, 90, 0.45);
+    }
+
+    @media (min-width: 640px) {
+      .phone-frame {
+        min-height: 820px;
+        height: 820px;
+        border-radius: 36px;
+        border: 2px solid rgba(246, 190, 90, 0.55);
+      }
+    }
+
+    /* Сказочная круглая кнопка (шатёр со звездой / стрелка назад) — сияние строго по силуэту */
+    .seer-icon-btn,
+    .seer-icon-btn:hover,
+    .seer-icon-btn:focus,
+    .seer-icon-btn:focus-visible,
+    .seer-icon-btn:active {
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      background: transparent !important;
+      border: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .seer-icon-btn img,
+    .seer-icon-btn img:hover,
+    .seer-icon-btn img:focus,
+    .seer-icon-btn img:active {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border: 0 !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .seer-icon-btn:hover img,
+    .seer-icon-btn:focus-visible img {
+      transform: scale(1.06) translateY(-2px);
+      filter: drop-shadow(0 0 12px rgba(246, 190, 90, 0.85)) drop-shadow(0 0 24px rgba(246, 190, 90, 0.45));
+    }
+
+    .seer-icon-btn:active img {
+      transform: scale(0.95) translateY(0);
+    }
+
+    /* Золотые угловые орнаменты для сказочных карточек */
+    .ornate-card {
+      position: relative;
+      border: 1.5px solid rgba(246, 190, 90, 0.72);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.52),
+        inset 0 0 0 1px rgba(246, 190, 90, 0.18);
+    }
+
+    /* Блик на золотых кнопках */
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 243, 196, 0.26) 45%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.65s ease;
+    }
+
+    .btn-shimmer:hover::after {
+      transform: translateX(120%);
+    }
+
+    /* Интерактивный виджет почтового ящика на главном экране — без рамок и теней у контейнера */
+    .mailbox-hotspot,
+    .mailbox-hotspot:hover,
+    .mailbox-hotspot:focus,
+    .mailbox-hotspot:focus-visible,
+    .mailbox-hotspot:active {
+      border: 0 !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 0 !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      cursor: pointer;
+    }
+
+    .mailbox-hotspot::before,
+    .mailbox-hotspot::after {
+      content: none !important;
+      display: none !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .mailbox-hotspot {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mailbox-hotspot img,
+    .mailbox-hotspot img:hover,
+    .mailbox-hotspot img:focus,
+    .mailbox-hotspot img:active {
+      border: 0 !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      display: block;
+      transition: filter 0.28s ease;
+    }
+
+    .mailbox-hotspot:hover {
+      transform: scale(1.035) translateY(-3px);
+    }
+
+    .mailbox-hotspot:hover img,
+    .mailbox-hotspot:focus-visible img {
+      filter: drop-shadow(0 0 12px rgba(246, 190, 90, 0.85)) drop-shadow(0 0 24px rgba(246, 190, 90, 0.45));
+    }
+
+    .mailbox-hotspot:hover .mailbox-tooltip,
+    .mailbox-hotspot:focus-visible .mailbox-tooltip {
+      opacity: 1;
+      transform: translate(-50%, -6px);
+    }
+
+    .mailbox-hotspot:active {
+      transform: scale(0.98) translateY(-1px);
+    }
+
+    .mailbox-tooltip {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translate(-50%, 0);
+      margin-bottom: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .tent-tooltip {
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .tent-entrance-hotspot:hover + .tent-tooltip,
+    .tent-entrance-hotspot:focus-visible + .tent-tooltip {
+      opacity: 1;
+      transform: translate(-50%, -6px);
+    }
+
+    /* Прозрачная зона входа в шатёр — мягкое золотое свечение самой щели */
+    .tent-entrance-hotspot {
+      transition: background 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease;
+      cursor: pointer;
+      border: 0 !important;
+      outline: none !important;
+      background: transparent;
+      clip-path: polygon(50% 0%, 66% 100%, 34% 100%);
+    }
+
+    .tent-entrance-hotspot:hover,
+    .tent-entrance-hotspot:focus-visible {
+      background: radial-gradient(ellipse at 50% 58%, rgba(255, 243, 196, 0.58) 0%, rgba(246, 190, 90, 0.32) 48%, transparent 78%);
+      box-shadow: 0 0 42px rgba(246, 190, 90, 0.55);
+      filter: drop-shadow(0 0 18px rgba(246, 190, 90, 0.75));
+    }
+
+    /* 3D-переворот карты Таро */
+    .tarot-slot {
+      perspective: 900px;
+      width: 100%;
+      height: 196px;
+      flex-shrink: 0;
+    }
+
+    .tarot-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .tarot-slot.is-flipped .tarot-inner {
+      transform: rotateY(180deg);
+    }
+
+    .tarot-face {
+      position: absolute !important;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .tarot-front {
+      transform: rotateY(180deg);
+    }
+
+    /* Анимация взмаха над столом */
+    @keyframes seerWaveSweep {
+      0% {
+        opacity: 0;
+        transform: translateX(-40%) scale(0.85);
+      }
+      35% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(40%) scale(1.1);
+      }
+    }
+
+    .animate-wave-sweep {
+      animation: seerWaveSweep 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Сияние при открытии почтового ящика */
+    @keyframes mailboxGlowPulse {
+      0% {
+        filter: drop-shadow(0 0 0 rgba(246, 190, 90, 0));
+        transform: scale(1);
+      }
+      50% {
+        filter: drop-shadow(0 0 38px rgba(246, 190, 90, 0.95));
+        transform: scale(1.05);
+      }
+      100% {
+        filter: drop-shadow(0 0 12px rgba(246, 190, 90, 0.35));
+        transform: scale(1);
+      }
+    }
+
+    .animate-mailbox-glow {
+      animation: mailboxGlowPulse 0.85s ease-in-out;
+    }
+
+    /* Вылет конверта */
+    @keyframes envelopePop {
+      0% {
+        opacity: 0;
+        transform: translateY(42px) scale(0.72) rotate(-4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    .animate-envelope-pop {
+      animation: envelopePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Улёт письма в правый верхний угол (к кнопке-шатру) */
+    @keyframes flyToArchive {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(128px, -270px) scale(0.2) rotate(14deg);
+      }
+    }
+    /* Ярмарочная ретро-вывеска в плоской 2D-стилистике (фигурная табличка) */
+    .fair-sign {
+      position: relative;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    .fair-sign-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .fair-sign::before {
+      content: none;
+    }
+
+    .fair-bulb {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #FFF3C4;
+      box-shadow: 0 0 5px #F6BE5A, 0 0 8px rgba(246, 190, 90, 0.65);
+      animation: gentleTwinkle 2s ease-in-out infinite;
+    }
+
+    .fair-bulb:nth-child(even) {
+      animation-delay: 1s;
+    }
+
+    .fair-title-gold {
+      color: #F6BE5A;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-shadow: 0 2px 0 rgba(30, 6, 12, 0.65);
+      filter: none;
+    }
+
+    /* Светлый пергаментный бланк письма */
+    .letter-paper {
+      background-color: #EBE6D1;
+      background-image:
+        url('letter_paper.png'),
+        linear-gradient(180deg, #F4EFE1 0%, #EBE6D1 56%, #E1D9B8 100%);
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #2B171E;
+      border: 2px solid #D4A64A;
+      box-shadow:
+        0 20px 46px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 4px rgba(246, 190, 90, 0.28);
+    }
+
+    /* Единый формат и размер для всех аватарок персонажей */
+    .character-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      object-position: center top;
+      border: 2.5px solid #C5A059;
+      box-shadow:
+        0 4px 12px rgba(43, 23, 30, 0.25),
+        inset 0 0 0 1px rgba(255, 243, 196, 0.45);
+      background: #1F1524;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-0 sm:p-4">
+
+  <!-- МОБИЛЬНЫЙ ФРЕЙМ 9:16 -->
+  <div id="app-shell" class="phone-frame">
+
+    <!-- Живой слой падающего снега и золотых искр -->
+    <canvas id="snow-canvas" class="absolute inset-0 z-[25] pointer-events-none w-full h-full"></canvas>
+
+    <!-- Верхняя панель: справа всегда круглая кнопка-шатёр со звездой -->
+    <header class="absolute top-0 inset-x-0 z-30 flex items-center justify-end px-4 pt-4 pb-1 pointer-events-none">
+      <!-- Правый верхний угол: Кнопка-шатёр со звездой (Толкование + Архив пожеланий) -->
+      <div class="relative pointer-events-auto">
+        <button
+          id="btn-tent-drawer"
+          onclick="openDrawer('interpretation')"
+          aria-label="Толкование и Архив пожеланий"
+          class="seer-icon-btn relative"
+          title="Толкование и Архив пожеланий"
+        >
+          <img
+            src="btn_tent_star_2.png"
+            data-fallback="btn_tent_star_2.png,btn_tent_star.png,btn_tent_star_2.webp,btn_tent_star_2.jpg"
+            alt=""
+            onerror="handleSmartImgError(this)"
+          />
+          <svg class="smart-fallback-svg hidden" width="30" height="30" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2.5L17.4 5.8L20.8 7.2L17.4 8.6L16 11.9L14.6 8.6L11.2 7.2L14.6 5.8L16 2.5Z" fill="#F6BE5A"/>
+            <path d="M16 11.8L4.8 25.8H27.2L16 11.8Z" fill="#6E1E28" stroke="#F6BE5A" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M16 11.8L11.5 25.8M16 11.8L20.5 25.8" stroke="#F6BE5A" stroke-width="1.2" opacity="0.85"/>
+            <path d="M13.4 25.8C13.4 21.6 14.6 19.2 16 19.2C17.4 19.2 18.6 21.6 18.6 25.8" fill="#EBE6D1" stroke="#F6BE5A" stroke-width="1.2"/>
+          </svg>
+        </button>
+
+        <span
+          id="archive-badge"
+          class="absolute -top-1 -right-1 min-w-[21px] h-[21px] px-1 rounded-full bg-[#F6BE5A] text-[#1F1524] text-[10px] font-bold flex items-center justify-center shadow"
+        >2/6</span>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- ЭКРАН 1: ГЛАВНЫЙ ЭКРАН (ВХОД В ШАТЁР + ПОЧТОВЫЙ ЯЩИК)      -->
+    <!-- ========================================================= -->
+    <main id="screen-entrance" class="relative z-20 flex-1 flex flex-col justify-between px-4 pb-6 pt-16 screen-fade-enter">
+      <!-- Фон главного экрана: умный подбор расширения -->
+      <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden bg-gradient-to-b from-[#2B1224] via-[#4A1221] to-[#1F1524]">
+        <img
+          src="screen_home.jpeg"
+          data-fallback="screen_home.jpeg,screen_home.jpg,screen_home.png,screen_home.webp,Gemini_Generated_Image_91424d878b435750.jpeg"
+          alt=""
+          onerror="handleSmartImgError(this)"
+          class="w-full h-full object-cover object-center"
+        />
+        <!-- Лёгкая виньетка сверху и снизу для контрастности заголовка -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#1F1524]/55 via-transparent to-[#1F1524]/30"></div>
+      </div>
+
+      <!-- Заголовок-вывеска -->
+      <div class="relative z-10 text-center mt-2 pointer-events-none flex justify-center">
+        <div class="fair-sign inline-flex flex-col items-center px-10 py-4 max-w-[92%]">
+          <!-- Фигурная плоская 2D-табличка в стиле кнопки шатра -->
+          <svg class="fair-sign-svg" viewBox="0 0 360 112" preserveAspectRatio="none" fill="none">
+            <path
+              d="M24,6 H336 A18,18 0 0 0 354,24 V88 A18,18 0 0 0 336,106 H24 A18,18 0 0 0 6,88 V24 A18,18 0 0 0 24,6 Z"
+              fill="#52071A"
+              fill-opacity="0.96"
+              stroke="#D4A64A"
+              stroke-width="2.5"
+            />
+            <path
+              d="M28,12 H332 A22,22 0 0 0 348,28 V84 A22,22 0 0 0 332,100 H28 A22,22 0 0 0 12,84 V28 A22,22 0 0 0 28,12 Z"
+              stroke="#F6BE5A"
+              stroke-opacity="0.6"
+              stroke-width="1.2"
+            />
+          </svg>
+
+          <!-- Верхний золотой гребень со звездой -->
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-10 px-2.5 py-0.5 rounded-full bg-[#3A0714] border border-[#F6BE5A] text-[10px] leading-none text-[#FFF3C4] shadow-[0_0_12px_rgba(246,190,90,0.6)]">
+            ✦
+          </div>
+
+          <!-- Боковые декоративные ромбы -->
+          <span class="pointer-events-none absolute -left-1 top-1/2 -translate-y-1/2 z-10 w-2.5 h-2.5 rotate-45 bg-[#F6BE5A] border border-[#3A0714] shadow-[0_0_8px_rgba(246,190,90,0.8)]"></span>
+          <span class="pointer-events-none absolute -right-1 top-1/2 -translate-y-1/2 z-10 w-2.5 h-2.5 rotate-45 bg-[#F6BE5A] border border-[#3A0714] shadow-[0_0_8px_rgba(246,190,90,0.8)]"></span>
+
+          <!-- Верхняя гирлянда лампочек -->
+          <div class="relative z-10 w-full px-3 flex items-center justify-between pointer-events-none">
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+          </div>
+
+          <h1 class="relative z-10 font-serif-display text-4xl font-bold text-[#EBE6D1] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)] leading-tight pt-1">
+            Шатёр провидца
+          </h1>
+          <p class="relative z-10 font-script-hand text-xl text-[#FFF3C4] drop-shadow-[0_2px_10px_rgba(246,190,90,0.45)] opacity-95 -mt-0.5 pb-1">Магия зимних предсказаний</p>
+
+          <!-- Нижняя гирлянда лампочек -->
+          <div class="relative z-10 w-full px-3 flex items-center justify-between pointer-events-none">
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+            <span class="fair-bulb"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- (1) Интерактивная зона поверх сияющей щели в шатре (к Провидцу) -->
+      <button
+        onclick="goToScreen('seer')"
+        aria-label="Войти к Провидцу для расклада Таро"
+        class="tent-entrance-hotspot absolute left-[33%] right-[33%] top-[33%] bottom-[22%] z-10"
+      ></button>
+      <span class="tent-tooltip z-20 px-3 py-1 rounded-full bg-[#52071A]/95 border border-[#F6BE5A] text-[11px] font-semibold text-[#F6BE5A] shadow-xl whitespace-nowrap">
+        Шатёр провидца ✦
+      </span>
+
+      <!-- (2) Отдельный интерактивный почтовый ящик поверх сцены шатра -->
+      <button
+        onclick="goToScreen('mailbox')"
+        aria-label="Открыть почту"
+        class="mailbox-hotspot absolute right-[3%] bottom-[2%] w-[41%] z-10 flex flex-col items-center justify-end"
+      >
+        <span class="mailbox-tooltip px-3 py-1 rounded-full bg-[#52071A]/95 border border-[#F6BE5A] text-[11px] font-semibold text-[#F6BE5A] shadow-xl whitespace-nowrap">
+          Открыть почту ✦
+        </span>
+        <img
+          src="mailbox.png"
+          data-fallback="mailbox.png,mailbox_3.jpg,mailbox.jpg,mailbox_2.jpg,mailbox.webp"
+          alt=""
+          onerror="handleSmartImgError(this)"
+          class="w-full h-auto object-contain select-none pointer-events-none"
+        />
+      </button>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- ЭКРАН 2: ПРОСТРАНСТВО ПРОВИДЦА (РАСКЛАД ТАРО)              -->
+    <!-- ========================================================= -->
+    <section id="screen-seer" class="hidden relative z-20 flex-1 flex flex-col justify-between px-4 pb-5 pt-16 screen-fade-enter">
+      <!-- Фон комнаты провидца / стола расклада -->
+      <div class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#1F1524] via-[#4E2E6E]/60 to-[#120B16]">
+        <img
+          id="seer-bg-room"
+          src="screen_seer.jpeg"
+          data-fallback="screen_seer.jpeg,screen_seer.jpg,screen_seer.png,screen_seer.webp"
+          alt=""
+          onerror="handleSmartImgError(this)"
+          class="w-full h-full object-cover object-center transition-opacity duration-500"
+        />
+        <img
+          id="seer-bg-table"
+          src="screen_table_seer.jpeg"
+          data-fallback="screen_table_seer.jpeg,screen_table_seer.jpg,screen_table_seer.png,screen_table_seer.webp"
+          alt=""
+          onerror="handleSmartImgError(this)"
+          class="hidden absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+        />
+      </div>
+
+      <!-- Верхний интерактивный хотспот на хрустальном шаре (выдаёт 3 новые карты) -->
+      <button
+        id="crystal-ball-hotspot"
+        onclick="triggerSpreadAnimation()"
+        aria-label="Нажмите на шар для нового расклада"
+        class="hidden absolute left-1/2 -translate-x-1/2 top-[4.2%] w-[108px] h-[108px] rounded-full z-20 cursor-pointer bg-transparent border-0 transition duration-300 hover:bg-[#F6BE5A]/15 hover:shadow-[inset_0_0_18px_rgba(246,190,90,0.6)] active:scale-95"
+      ></button>
+
+      <!-- Золотая волна взмаха над столом -->
+      <div id="wave-overlay" class="pointer-events-none hidden absolute inset-x-0 top-[44%] z-20 h-24 flex items-center justify-center">
+        <div class="w-full h-14 rounded-full bg-gradient-to-r from-transparent via-[#F6BE5A]/80 to-transparent blur-md animate-wave-sweep"></div>
+      </div>
+
+      <!-- Шаг 1: Чистый экран Провидца с интерактивной зоной на столе (без слотов карт) -->
+      <button
+        id="seer-table-hotspot"
+        onclick="openSeerTable()"
+        aria-label="Нажать на карты на столе провидца"
+        class="absolute left-[12%] right-[12%] top-[60%] bottom-[16%] z-10 rounded-full border border-transparent bg-transparent flex flex-col items-center justify-end pb-3 cursor-pointer"
+      >
+        <span class="px-4 py-1.5 rounded-full bg-[#52071A]/90 border border-[#F6BE5A]/80 text-xs font-semibold text-[#F6BE5A] shadow-lg backdrop-blur-sm">
+          Коснуться карт на столе ✦
+        </span>
+      </button>
+
+      <!-- Шаг 2: 3 карты с 3D-переворотом на фоне screen_table_seer -->
+      <div id="seer-cards-stage" class="hidden absolute inset-x-4 top-[36%] bottom-[64px] z-10 flex flex-col justify-start gap-3 pointer-events-none">
+        <div id="cards-table-grid" class="grid grid-cols-3 gap-2.5 items-stretch shrink-0 pointer-events-auto">
+          <!-- Рендер из JS -->
+        </div>
+
+        <!-- Карточка открытого аркана (строго под картами, без перекрытия) -->
+        <div id="active-card-panel" class="hidden shrink-0 rounded-2xl border border-[#F6BE5A]/60 bg-[#52071A]/75 p-3 backdrop-blur-md shadow-xl relative z-20 pointer-events-auto">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="active-card-position" class="text-[10px] uppercase tracking-wider text-[#F6BE5A] font-semibold"></div>
+              <h3 id="active-card-title" class="font-serif-display text-2xl font-bold text-[#EBE6D1] leading-tight"></h3>
+            </div>
+            <button
+              onclick="openDrawer('interpretation')"
+              class="shrink-0 px-3 py-1 rounded-lg bg-[#6E1E28]/80 hover:bg-[#8A2634] border border-[#F6BE5A]/65 text-[11px] font-medium text-[#F6BE5A] transition cursor-pointer"
+            >
+              Толкование
+            </button>
+          </div>
+          <p id="active-card-meaning" class="text-xs leading-relaxed text-[#EBE6D1]/95 mt-1.5"></p>
+        </div>
+
+        <!-- Подсказка внизу под картами -->
+        <div class="mt-auto pt-1 flex justify-center pointer-events-none">
+          <div
+            id="btn-new-spread"
+            class="hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#52071A]/85 border border-[#F6BE5A]/75 text-xs font-semibold text-[#F6BE5A] shadow-lg backdrop-blur-sm text-center"
+          >
+            <span>✦</span>
+            <span>Нажмите на шар для нового расклада</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Нижняя панель: только стрелка возврата в левом нижнем углу -->
+      <div class="relative z-10 mt-auto flex items-center justify-start pt-2">
+        <button
+          onclick="goBackFromSeer()"
+          aria-label="Вернуться назад"
+          class="seer-icon-btn"
+          title="Назад"
+        >
+          <img
+            src="btn_back_2.png"
+            data-fallback="btn_back_2.png,btn_back.png,btn_back_2.webp,btn_back_2.jpg"
+            alt=""
+            onerror="handleSmartImgError(this)"
+          />
+          <svg class="smart-fallback-svg hidden" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M14.5 6L8.5 12L14.5 18" stroke="#F6BE5A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 12H18.5" stroke="#F6BE5A" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ЭКРАН 3: КРУПНЫЙ ПЛАН ПОЧТОВОГО ЯЩИКА И ПИСЬМА            -->
+    <!-- ========================================================= -->
+    <section id="screen-mailbox" class="hidden relative z-20 flex-1 flex flex-col justify-between px-4 pb-5 pt-16 screen-fade-enter">
+      <!-- Зимний фон с ёлкой и снежными холмами -->
+      <div class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#140E1C] via-[#291B40] to-[#4E2E6E]">
+        <img
+          src="screen_mailbox.jpeg"
+          data-fallback="screen_mailbox.jpeg,screen_mailbox.jpg,screen_mailbox.png,screen_mailbox.webp"
+          alt=""
+          onerror="handleSmartImgError(this)"
+          class="w-full h-full object-cover object-center"
+        />
+      </div>
+
+      <!-- Заголовок -->
+      <div class="relative z-10 text-center mx-auto px-5 py-2 rounded-2xl">
+        <div class="pointer-events-none absolute inset-0 -z-10 rounded-2xl bg-[#1F1524]/45 blur-md"></div>
+        <p class="text-[11px] uppercase tracking-[0.24em] text-[#F6BE5A] font-semibold drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">Праздничная почта</p>
+        <h2 class="font-serif-display text-4xl font-bold text-[#EBE6D1] drop-shadow-[0_3px_14px_rgba(0,0,0,0.95)]">Почтовый ящик</h2>
+        <p class="font-script-hand text-xl text-[#FFF3C4] drop-shadow-[0_2px_10px_rgba(246,190,90,0.45)] opacity-95 -mt-0.5">Новогоднее пожелание от фаворитов</p>
+      </div>
+
+      <!-- Центр: Ящик -> Конверт -> Пергаментный бланк -->
+      <div class="relative z-10 my-auto flex flex-col items-center justify-center min-h-[395px]">
+        <!-- Шаг 1: Прозрачный хотспот поверх большого ящика на фоне -->
+        <div id="mailbox-stage" class="flex flex-col items-center w-full">
+          <button
+            id="mailbox-hero-svg"
+            onclick="handleMailboxTap()"
+            aria-label="Нажать на почтовый ящик"
+            class="relative w-[240px] h-[250px] rounded-3xl transition transform active:scale-95 cursor-pointer bg-transparent border-0 hover:bg-[#F6BE5A]/10 hover:shadow-[0_0_32px_rgba(246,190,90,0.45)]"
+          ></button>
+
+          <p id="mailbox-hint" class="mt-1 px-4 py-1.5 rounded-full bg-[#1F1524]/85 border border-[#F6BE5A]/55 text-xs text-[#EBE6D1] text-center">
+            Нажми на ящик, чтобы достать письмо ✦
+          </p>
+        </div>
+
+        <!-- Шаг 2: Появившийся конверт -->
+        <div id="envelope-stage" onclick="openEnvelopeLetter()" class="hidden relative z-20 flex-col items-center w-full animate-envelope-pop -mx-2 cursor-pointer">
+          <div
+            id="envelope-visual"
+            onclick="openEnvelopeLetter(); event.stopPropagation();"
+            class="relative z-20 w-[108%] max-w-[420px] cursor-pointer transition transform hover:scale-[1.03] active:scale-95 flex items-center justify-center bg-transparent border-0 shadow-none"
+          >
+            <!-- Содержимое конверта рендерится из JS -->
+          </div>
+          <p class="relative z-20 mt-2 px-4 py-1.5 rounded-full bg-[#1F1524]/85 border border-[#F6BE5A]/55 text-xs text-[#EBE6D1] text-center">
+            Нажми на конверт, чтобы открыть письмо ✦
+          </p>
+        </div>
+
+        <!-- Шаг 3: Светлый пергаментный бланк письма или готовая открытка-изображение -->
+        <div id="letter-stage" class="hidden w-full max-w-[390px]">
+          <div
+            id="letter-card-el"
+            onclick="sendLetterToArchive()"
+            class="letter-paper rounded-2xl px-6 py-6 cursor-pointer relative overflow-hidden"
+          >
+            <!-- Аватарка персонажа в правом верхнем углу -->
+            <img
+              id="letter-avatar"
+              src=""
+              alt=""
+              class="character-avatar hidden absolute top-5 right-5 z-20 pointer-events-none"
+              onerror="handleSmartImgError(this)"
+            />
+
+            <!-- Готовая картинка письма (показывается, если у письма указано поле image) -->
+            <img
+              id="letter-image-el"
+              src=""
+              alt=""
+              class="hidden relative z-0 w-full h-auto rounded-2xl block pointer-events-none"
+              onerror="handleSmartImgError(this)"
+            />
+
+            <div id="letter-text-content">
+              <div class="font-script-hand text-[26px] text-[#52071A] leading-[1.25] pr-20 mt-2">
+                <div>От кого: <span id="letter-sender" class="text-[#6E1E28]"></span></div>
+                <div>Кому: <span id="letter-recipient" class="text-[#2B171E]">Тебе</span></div>
+              </div>
+
+              <div id="letter-body" class="mt-5 text-[15px] leading-[1.85] text-[#2B171E] font-medium whitespace-pre-line"></div>
+
+              <div class="mt-6 text-right font-script-hand text-[26px] text-[#52071A]">
+                Подпись: <span id="letter-signature" class="text-[#6E1E28]"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 flex justify-center">
+            <button
+              onclick="sendLetterToArchive()"
+              class="px-5 py-2 rounded-full bg-[#6E1E28] hover:bg-[#8A2634] border border-[#F6BE5A] text-xs font-semibold text-[#F6BE5A] shadow-lg cursor-pointer active:scale-95"
+            >
+              В Архив Шатра ✦
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Нижняя панель: стрелка возврата в левом нижнем углу -->
+      <div class="relative z-10 flex items-center justify-start pt-2">
+        <button
+          onclick="goToScreen('entrance')"
+          aria-label="Вернуться в главное меню"
+          class="seer-icon-btn"
+          title="Назад к входу в шатёр"
+        >
+          <img
+            src="btn_back_2.png"
+            data-fallback="btn_back_2.png,btn_back.png,btn_back_2.webp,btn_back_2.jpg"
+            alt=""
+            onerror="handleSmartImgError(this)"
+          />
+          <svg class="smart-fallback-svg hidden" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M14.5 6L8.5 12L14.5 18" stroke="#F6BE5A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 12H18.5" stroke="#F6BE5A" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ОКНО: ТОЛКОВАНИЕ И АРХИВ ПОЖЕЛАНИЙ (ВСЕ 6 СЛОТОВ)          -->
+    <!-- ========================================================= -->
+    <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/72 backdrop-blur-sm flex items-end justify-center p-0 sm:p-4" onclick="closeDrawerOnBackdrop(event)">
+      <div class="relative w-full max-w-[430px] max-h-[88vh] rounded-t-3xl sm:rounded-3xl bg-[#1F1524] border-2 border-[#F6BE5A] shadow-2xl flex flex-col overflow-hidden">
+        <!-- Фоновая рамка архива -->
+        <img
+          src="screen_archive.jpeg"
+          data-fallback="screen_archive.jpeg,screen_archive.jpg,screen_archive.png,screen_archive.webp"
+          alt=""
+          onerror="handleSmartImgError(this)"
+          class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
+        />
+
+        <div class="relative z-10 flex items-center justify-center px-5 pt-4 pb-3 border-b border-[#F6BE5A]/25 bg-[#52071A]/75">
+          <div class="flex items-center gap-2">
+            <span class="text-[#F6BE5A] text-lg">✦</span>
+            <h3 class="font-serif-display text-2xl font-bold text-[#EBE6D1]">Архив Шатра</h3>
+          </div>
+          <button
+            onclick="closeDrawer()"
+            class="absolute right-5 w-8 h-8 rounded-full bg-[#1F1524] border border-[#F6BE5A]/55 text-[#F6BE5A] flex items-center justify-center text-sm cursor-pointer hover:bg-[#6E1E28]"
+          >✕</button>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-3 p-2 gap-1.5 bg-[#160E1B]/90 border-b border-[#F6BE5A]/20">
+          <button
+            id="tab-btn-interpretation"
+            onclick="switchDrawerTab('interpretation')"
+            class="py-2 px-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer bg-[#6E1E28] text-[#F6BE5A] border border-[#F6BE5A]"
+          >Толкование</button>
+          <button
+            id="tab-btn-tarot"
+            onclick="switchDrawerTab('tarot')"
+            class="py-2 px-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer bg-transparent text-[#EBE6D1]/75 border border-transparent hover:border-[#F6BE5A]/30"
+          >Карты Таро (<span id="drawer-tarot-count">0/22</span>)</button>
+          <button
+            id="tab-btn-archive"
+            onclick="switchDrawerTab('archive')"
+            class="py-2 px-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer bg-transparent text-[#EBE6D1]/75 border border-transparent hover:border-[#F6BE5A]/30"
+          >Письма (<span id="drawer-archive-count">0/7</span>)</button>
+        </div>
+
+        <div id="drawer-body" class="relative z-10 flex-1 overflow-y-auto p-4 space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛКА ПРОСМОТРА ПИСЬМА ИЗ АРХИВА                        -->
+    <!-- ========================================================= -->
+    <div id="archive-letter-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeArchiveLetterModalOnBackdrop(event)">
+      <div class="w-full max-w-[390px]">
+        <div id="arch-modal-card" class="letter-paper rounded-2xl px-6 py-6 relative overflow-hidden">
+          <button
+            onclick="closeArchiveLetterModal()"
+            class="absolute top-2 right-2 w-8 h-8 rounded-full bg-[#6E1E28] border border-[#F6BE5A] text-[#F6BE5A] text-xs font-bold flex items-center justify-center cursor-pointer shadow-lg z-30"
+          >✕</button>
+          <!-- Аватарка персонажа в правом верхнем углу модалки -->
+          <img
+            id="arch-modal-avatar"
+            src=""
+            alt=""
+            class="character-avatar hidden absolute top-5 right-5 z-20 pointer-events-none"
+            onerror="handleSmartImgError(this)"
+          />
+          <!-- Готовая картинка письма в архиве -->
+          <img
+            id="arch-modal-image"
+            src=""
+            alt=""
+            class="hidden relative z-0 w-full h-auto rounded-2xl block pointer-events-none"
+            onerror="handleSmartImgError(this)"
+          />
+          <div id="arch-modal-text-content">
+            <div class="font-script-hand text-[26px] text-[#52071A] leading-[1.25] pr-20 mt-2">
+              <div>От кого: <span id="arch-modal-sender" class="text-[#6E1E28]"></span></div>
+              <div>Кому: <span id="arch-modal-recipient" class="text-[#2B171E]"></span></div>
+            </div>
+            <div id="arch-modal-body" class="mt-5 text-[15px] leading-[1.85] text-[#2B171E] font-medium whitespace-pre-line"></div>
+            <div class="mt-6 text-right font-script-hand text-[26px] text-[#52071A]">
+              Подпись: <span id="arch-modal-signature" class="text-[#6E1E28]"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛКА КРУПНОГО ПРОСМОТРА КАРТЫ ТАРО                     -->
+    <!-- ========================================================= -->
+    <div id="tarot-zoom-modal" class="hidden fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeTarotZoomModalOnBackdrop(event)">
+      <div class="relative w-full max-w-[330px] flex flex-col items-center">
+        <button
+          onclick="closeTarotZoomModal()"
+          aria-label="Закрыть просмотр карты"
+          class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-[#6E1E28] border border-[#F6BE5A] text-[#F6BE5A] text-sm font-bold flex items-center justify-center cursor-pointer shadow-xl z-30 hover:bg-[#8A2634]"
+        >✕</button>
+        <div class="w-full aspect-[2/3] rounded-2xl overflow-hidden border-2 border-[#F6BE5A] bg-[#1F1524] shadow-[0_24px_64px_rgba(0,0,0,0.85)] flex items-center justify-center">
+          <img
+            id="tarot-zoom-img"
+            src=""
+            alt=""
+            onerror="handleSmartImgError(this)"
+            class="w-full h-full object-contain block pointer-events-none"
+          />
+          <div class="smart-fallback-svg hidden text-5xl text-[#F6BE5A]">✦</div>
+        </div>
+        <div id="tarot-zoom-title" class="mt-3 px-4 py-1.5 rounded-full bg-[#1F1524]/90 border border-[#F6BE5A]/55 font-serif-display text-lg font-bold text-[#EBE6D1] text-center shadow-lg"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- МОДАЛКА НАСТРОЕК ТЕКСТОВ И СБРОСА АРХИВА                   -->
+    <!-- ========================================================= -->
+    <div id="config-modal" class="hidden fixed inset-0 z-50 bg-black/78 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-[400px] max-h-[86vh] rounded-3xl bg-[#1F1524] border-2 border-[#F6BE5A] p-5 shadow-2xl flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-[#F6BE5A]/25">
+          <h3 class="font-serif-display text-2xl font-bold text-[#EBE6D1]">Редактор текстов</h3>
+          <button onclick="closeConfigModal()" class="w-8 h-8 rounded-full bg-[#52071A] text-[#F6BE5A] text-sm cursor-pointer">✕</button>
+        </div>
+
+        <div class="overflow-y-auto py-3 space-y-4 text-xs">
+          <div>
+            <label class="block text-[#F6BE5A] font-semibold mb-1">Поле «Кому:» на письмах</label>
+            <input
+              id="cfg-recipient"
+              type="text"
+              class="w-full px-3 py-2 rounded-xl bg-[#140C18] border border-[#F6BE5A]/45 text-[#EBE6D1] focus:outline-none focus:border-[#F6BE5A]"
+            />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[#F6BE5A] font-semibold">Письма героев (6 слотов, JSON)</label>
+              <button onclick="resetArchiveProgress()" class="text-[11px] underline text-[#EBE6D1]/80 hover:text-[#F6BE5A] cursor-pointer">Сбросить архив</button>
+            </div>
+            <textarea
+              id="cfg-letters-json"
+              rows="11"
+              class="w-full p-2.5 rounded-xl bg-[#140C18] border border-[#F6BE5A]/45 text-[#EBE6D1] font-mono text-[11px] focus:outline-none focus:border-[#F6BE5A]"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#F6BE5A]/25 flex gap-2">
+          <button
+            onclick="saveConfigModal()"
+            class="flex-1 py-2.5 rounded-xl bg-[#6E1E28] hover:bg-[#8A2634] border border-[#F6BE5A] text-xs font-semibold text-[#F6BE5A] cursor-pointer"
+          >Сохранить и применить</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'holiday_seer_v3_state';
+
+    /* 22 Старших Аркана (только положительные праздничные трактовки и пожелания) */
+    const MAJOR_ARCANA = [
+      { num: '0', file: 'tarot_00_fool', name: 'Шут', meaning: 'Время для чистого листа, лёгких шагов и неожиданных радостных открытий. Отпустите сомнения и доверьтесь случаю — дорога сама выведет к ярким впечатлениям.', wish: 'Пусть новый год начнётся с лёгкого шага, счастливой случайности и ярких открытий.' },
+      { num: 'I', file: 'tarot_01_magician', name: 'Маг', meaning: 'У вас уже есть всё необходимое, чтобы воплотить задуманное в жизнь. Смело берите инициативу: фокус, вдохновение и вера в себя работают на вас.', wish: 'Пусть в новом году легко сбывается задуманное, а смелость всегда будет под рукой.' },
+      { num: 'II', file: 'tarot_02_high_priestess', name: 'Верховная Жрица', meaning: 'Прислушайтесь к тихому голосу интуиции — ответы уже рядом, внутри вас. Спокойное наблюдение подскажет самый верный путь.', wish: 'Пусть внутренний голос звучит чётко и бережно, подсказывая верные решения.' },
+      { num: 'III', file: 'tarot_03_empress', name: 'Императрица', meaning: 'Период изобилия, тепла, творчества и заботы о себе. Всё, во что вы сейчас вкладываете душу, обязательно даст добрые плоды.', wish: 'Пусть дом будет полон тепла, уюта, красоты и щедрых плодов ваших дел.' },
+      { num: 'IV', file: 'tarot_04_emperor', name: 'Император', meaning: 'Время ясности, порядка и надёжной опоры. Чёткие границы и спокойная последовательность помогут укрепить то, что вам дорого.', wish: 'Пусть в новом году будет крепкая опора, ясные цели и спокойная уверенность.' },
+      { num: 'V', file: 'tarot_05_hierophant', name: 'Иерофант', meaning: 'Поддержка мудрых традиций, добрых советов и близких по духу людей. Ценно опираться на проверенные ориентиры и делиться теплом.', wish: 'Пусть рядом будут мудрые советчики, добрые традиции и тёплые сердцу люди.' },
+      { num: 'VI', file: 'tarot_06_lovers', name: 'Влюблённые', meaning: 'Карта гармонии, искренней привязанности и выбора по сердцу. Доверьтесь тому, что приносит вам внутреннее тепло и радость.', wish: 'Пусть новый год принесёт гармонию, взаимное тепло и радость выбора сердцем.' },
+      { num: 'VII', file: 'tarot_07_chariot', name: 'Колесница', meaning: 'Смелое движение вперёд, собранность и энергия для новых побед. Когда цель ясна, преграды расступаются перед вами.', wish: 'Пусть дорога нового года будет удачной, а каждая цель окажется по плечу.' },
+      { num: 'VIII', file: 'tarot_08_strength', name: 'Сила', meaning: 'Ваша главная опора — мягкость, терпение и спокойная уверенность. Настоящая сила проявляется в доброте и умении сохранять тепло.', wish: 'Пусть сердце остаётся тёплым, а мягкая уверенность помогает в любых делах.' },
+      { num: 'IX', file: 'tarot_09_hermit', name: 'Отшельник', meaning: 'Благодатное время для тишины, перезагрузки и поиска внутреннего света. Небольшая пауза поможет услышать истинные желания.', wish: 'Пусть в новом году найдётся время для тишины, света и восстановления сил.' },
+      { num: 'X', file: 'tarot_10_wheel_of_fortune', name: 'Колесо Фортуны', meaning: 'Добрые перемены и счастливый поворот событий уже на пороге. Будьте открыты новым возможностям и лёгкому обновлению.', wish: 'Пусть удача повернётся самой светлой стороной и подарит счастливый шанс.' },
+      { num: 'XI', file: 'tarot_11_justice', name: 'Справедливость', meaning: 'Время честного баланса, ясности и заслуженных результатов. Взвешенные решения принесут гармонию и внутреннее равновесие.', wish: 'Пусть всё в новом году складывается честно, ясно и в красивом равновесии.' },
+      { num: 'XII', file: 'tarot_12_hanged_man', name: 'Повешенный', meaning: 'Непривычный взгляд на привычные вещи откроет неожиданное решение. Пауза сейчас работает вам во благо.', wish: 'Пусть новый взгляд подарит свежее озарение и спокойную паузу перед прорывом.' },
+      { num: 'XIII', file: 'tarot_13_death', name: 'Смерть (Перерождение)', meaning: 'Мягкое прощание со старым циклом и светлое начало нового этапа. Освобождая место, вы впускаете обновление и рассвет.', wish: 'Пусть всё отжившее легко уйдёт, освободив место для светлого обновления.' },
+      { num: 'XIV', file: 'tarot_14_temperance', name: 'Умеренность', meaning: 'Гармония, золотая середина и спокойное течение событий. Плавные шаги и бережное отношение к себе приведут к лучшему.', wish: 'Пусть новый год течёт плавно и гармонично, сохраняя душевный покой.' },
+      { num: 'XV', file: 'tarot_15_devil', name: 'Дьявол', meaning: 'Напоминание о ярких желаниях, жизненном огне и радости момента. Позвольте себе лёгкое озорство, сохраняя ясную голову.', wish: 'Пусть в новом году будет больше живого огня и поводов посмеяться от души.' },
+      { num: 'XVI', file: 'tarot_16_tower', name: 'Башня', meaning: 'Вспышка озарения, расчищающая пространство для чего-то более прочного и настоящего. Перемены открывают светлый путь.', wish: 'Пусть любые перемены окажутся добрым очищением и откроют путь к счастью.' },
+      { num: 'XVII', file: 'tarot_17_star', name: 'Звезда', meaning: 'Тихая надежда, вдохновение и мягкий свет путеводной звезды. Верьте в мечты — впереди ясное небо.', wish: 'Пусть над новым годом ярко сияет звезда надежды, вдохновения и чудес.' },
+      { num: 'XVIII', file: 'tarot_18_moon', name: 'Луна', meaning: 'Время тонких предчувствий, богатого воображения и красивых снов. Доверьтесь мягкому свету интуиции.', wish: 'Пусть сны и предчувствия будут красивыми, а тени рассеиваются мягким светом.' },
+      { num: 'XIX', file: 'tarot_19_sun', name: 'Солнце', meaning: 'Ясная радость, тепло, открытость и ощущение праздника. Вас ждёт светлый период, наполненный энергией и улыбками.', wish: 'Пусть в новом году будет много ясного света, искренних улыбок и тепла.' },
+      { num: 'XX', file: 'tarot_20_judgement', name: 'Суд', meaning: 'Время пробуждения, добрых новостей и готовности к новой главе. Прошлый опыт складывается в ценную мудрость.', wish: 'Пусть новый год принесёт добрые вести, второе дыхание и чувство новой главы.' },
+      { num: 'XXI', file: 'tarot_21_world', name: 'Мир', meaning: 'Чувство гармонии, полноты и красивого завершения важного этапа. Смело открывайтесь новым горизонтам.', wish: 'Пусть в новом году будет гармония, завершённость и двери к большим мечтам.' }
+    ];
+
+    /* 6 уникальных дизайнов праздничных конвертов */
+    const ENVELOPE_STYLES = [
+      {
+        id: 'env_1',
+        label: 'Журавлик и подвеска',
+        imgCandidates: 'envelopes/envelope_01.jpg,envelopes/envelope_01.png,envelopes/envelope_01.webp,envelopes/envelope_01.jpeg,envelope_01.png.webp,envelope_01.png,envelope_01.webp,envelope_01.jpg',
+        bg: 'linear-gradient(135deg, #6E1E28 0%, #3E0513 100%)',
+        accent: '#F6BE5A',
+        emblem: '🦢',
+        tag: 'Бархат и золотой журавлик'
+      },
+      {
+        id: 'env_2',
+        label: 'Полночь и звезда',
+        imgCandidates: 'envelopes/envelope_02.jpg,envelopes/envelope_02.png,envelopes/envelope_02.webp,envelopes/envelope_02.jpeg,envelope_02.png.webp,envelope_02.png,envelope_02.webp,envelope_02.jpg',
+        bg: 'linear-gradient(135deg, #1F1524 0%, #4E2E6E 100%)',
+        accent: '#F6BE5A',
+        emblem: '✦',
+        tag: 'Звёздный конверт полночи'
+      },
+      {
+        id: 'env_3',
+        label: 'Хвоя и омела',
+        imgCandidates: 'envelopes/envelope_03.jpg,envelopes/envelope_03.png,envelopes/envelope_03.webp,envelopes/envelope_03.jpeg,envelope_03.png.png,envelope_03.png,envelope_03.webp,envelope_03.jpg',
+        bg: 'linear-gradient(135deg, #0D2606 0%, #3F6A4A 100%)',
+        accent: '#EBE6D1',
+        emblem: '🌿',
+        tag: 'Зимний конверт с омелой'
+      },
+      {
+        id: 'env_4',
+        label: 'Тёплая луна',
+        imgCandidates: 'envelopes/envelope_04.jpg,envelopes/envelope_04.png,envelopes/envelope_04.webp,envelopes/envelope_04.jpeg,envelope_04.png.png,envelope_04.png,envelope_04.webp,envelope_04.jpg',
+        bg: 'linear-gradient(135deg, #52071A 0%, #6E1E28 60%, #4E2E6E 100%)',
+        accent: '#F6BE5A',
+        emblem: '🌙',
+        tag: 'Конверт лунного света'
+      },
+      {
+        id: 'env_5',
+        label: 'Фонарик шатра',
+        imgCandidates: 'envelopes/envelope_05.jpg,envelopes/envelope_05.png,envelopes/envelope_05.webp,envelopes/envelope_05.jpeg,envelope_05.png.png,envelope_05.png,envelope_05.webp,envelope_05.jpg',
+        bg: 'linear-gradient(135deg, #52071A 0%, #4E2E6E 100%)',
+        accent: '#F6BE5A',
+        emblem: '🏮',
+        tag: 'Конверт у ночного фонаря'
+      },
+      {
+        id: 'env_6',
+        label: 'Золотая снежинка',
+        imgCandidates: 'envelopes/envelope_06.jpg,envelopes/envelope_06.png,envelopes/envelope_06.webp,envelopes/envelope_06.jpeg,envelope_06.png.png,envelope_06.png,envelope_06.webp,envelope_06.jpg',
+        bg: 'linear-gradient(135deg, #2A1636 0%, #6E1E28 100%)',
+        accent: '#FFF3C4',
+        emblem: '❄',
+        tag: 'Морозный конверт с инеем'
+      },
+      {
+        id: 'env_7',
+        label: 'Конверт Норма',
+        imgCandidates: 'envelopes/envelope_07.jpg,envelopes/envelope_07.png,envelopes/envelope_07.webp,envelopes/envelope_07.jpeg,envelope_07.png,envelope_07.jpg,envelope_07.webp',
+        bg: 'linear-gradient(135deg, #2B171E 0%, #52071A 100%)',
+        accent: '#F6BE5A',
+        emblem: '✦',
+        tag: 'Письмо из Нормы'
+      },
+      {
+        id: 'env_8',
+        label: 'Конверт ЧСВ',
+        imgCandidates: 'envelopes/envelope_08.jpg,envelopes/envelope_08.png,envelopes/envelope_08.webp,envelopes/envelope_08.jpeg',
+        bg: 'linear-gradient(135deg, #1F1524 0%, #6E1E28 100%)',
+        accent: '#F6BE5A',
+        emblem: '✦',
+        tag: 'Письмо из ЧСВ'
+      },
+      {
+        id: 'env_9',
+        label: 'Конверт ВОТ',
+        imgCandidates: 'envelopes/envelope_09.jpg,envelopes/envelope_09.png,envelopes/envelope_09.webp,envelopes/envelope_09.jpeg,envelope_09.png,envelope_09.jpg,envelope_09.webp',
+        bg: 'linear-gradient(135deg, #1F1524 0%, #3F6A4A 100%)',
+        accent: '#F6BE5A',
+        emblem: '✦',
+        tag: 'Письмо из ВОТ'
+      },
+      {
+        id: 'env_10',
+        label: 'Конверт Сейлор',
+        imgCandidates: 'envelopes/envelope_10.jpg,envelopes/envelope_10.png,envelopes/envelope_10.webp,envelopes/envelope_10.jpeg,envelope_10.png,envelope_10.jpg,envelope_10.webp',
+        bg: 'linear-gradient(135deg, #1F1524 0%, #4E2E6E 100%)',
+        accent: '#F6BE5A',
+        emblem: '✦',
+        tag: 'Письмо от Сейлора'
+      },
+      {
+        id: 'env_11',
+        label: 'Конверт Лера',
+        imgCandidates: 'envelopes/envelope_11.jpg,envelopes/envelope_11.png,envelopes/envelope_11.webp,envelopes/envelope_11.jpeg,envelope_11.png,envelope_11.jpg,envelope_11.webp',
+        bg: 'linear-gradient(135deg, #1F1524 0%, #6E1E28 100%)',
+        accent: '#F6BE5A',
+        emblem: '✦',
+        tag: 'Письмо от Леры'
+      },
+      {
+        id: 'env_12',
+        label: 'Конверт БАН',
+        imgCandidates: 'envelopes/envelope_12.jpg,envelopes/envelope_12.png,envelopes/envelope_12.webp,envelopes/envelope_12.jpeg,envelope_12.png,envelope_12.jpg,envelope_12.webp',
+        bg: 'linear-gradient(135deg, #1F1524 0%, #6E1E28 100%)',
+        accent: '#F6BE5A',
+        emblem: '✦',
+        tag: 'Письмо из БАН'
+      }
+    ];
+
+    /* Умный загрузчик картинок: перебирает список расширений и прячет битые <img> */
+    function handleSmartImgError(img) {
+      const listRaw = img.getAttribute('data-fallback') || '';
+      const list = listRaw.split(',').map((s) => s.trim()).filter(Boolean);
+      const tried = parseInt(img.getAttribute('data-try-idx') || '0', 10);
+
+      if (tried < list.length) {
+        img.setAttribute('data-try-idx', String(tried + 1));
+        const nextSrc = list[tried];
+        if (img.getAttribute('src') !== nextSrc) {
+          img.src = nextSrc;
+          return;
+        }
+        handleSmartImgError(img);
+        return;
+      }
+
+      img.style.display = 'none';
+      const parent = img.parentElement;
+      if (parent) {
+        const fallbackSvg = parent.querySelector('.smart-fallback-svg');
+        if (fallbackSvg) fallbackSvg.classList.remove('hidden');
+      }
+    }
+
+    const POSITIONS = [
+      'I · Прошлое и корни',
+      'II · Настоящий момент',
+      'III · Свет впереди'
+    ];
+
+    const DEFAULT_LETTERS = [
+      {
+        id: 'ban_irishka',
+        envelopeId: 'env_12',
+        weight: 1,
+        avatar: 'avatars/ban/irishka',
+        image: 'letters/ban/irishka',
+        sender: 'Иришка',
+        body: '',
+        signature: 'Иришка'
+      },
+      {
+        id: 'ban_lera',
+        envelopeId: 'env_11',
+        weight: 1,
+        avatar: 'avatars/ban/lera',
+        image: 'letters/ban/lera',
+        sender: 'Лера',
+        body: '',
+        signature: 'Лера'
+      },
+      {
+        id: 'ban_sailor',
+        envelopeId: 'env_10',
+        weight: 1,
+        avatar: 'avatars/ban/sailor',
+        image: 'letters/ban/sailor',
+        sender: 'Сейлор',
+        body: '',
+        signature: 'Сейлор'
+      },
+      {
+        id: 'chsv_ayzek',
+        envelopeId: 'env_8',
+        weight: 1,
+        avatar: 'avatars/chsv/ayzek',
+        image: 'letters/chsv/ayzek',
+        sender: 'Айзек',
+        body: '',
+        signature: 'Айзек'
+      },
+      {
+        id: 'chsv_bakster',
+        envelopeId: 'env_8',
+        weight: 1,
+        avatar: 'avatars/chsv/bakster',
+        image: 'letters/chsv/bakster',
+        sender: 'Бакстер',
+        body: '',
+        signature: 'Бакстер'
+      },
+      {
+        id: 'chsv_bleyn',
+        envelopeId: 'env_8',
+        weight: 1,
+        avatar: 'avatars/chsv/bleyn',
+        image: 'letters/chsv/bleyn',
+        sender: 'Блейн',
+        body: '',
+        signature: 'Блейн'
+      },
+      {
+        id: 'chsv_hanter',
+        envelopeId: 'env_8',
+        weight: 1,
+        avatar: 'avatars/chsv/hanter',
+        image: 'letters/chsv/hanter',
+        sender: 'Хантер',
+        body: '',
+        signature: 'Хантер'
+      },
+      {
+        id: 'chsv_kayl',
+        envelopeId: 'env_8',
+        weight: 1,
+        avatar: 'avatars/chsv/kayl',
+        image: 'letters/chsv/kayl',
+        sender: 'Кайл',
+        body: '',
+        signature: 'Кайл'
+      },
+      {
+        id: 'chsv_marvin',
+        envelopeId: 'env_8',
+        weight: 1,
+        avatar: 'avatars/chsv/marvin',
+        image: 'letters/chsv/marvin',
+        sender: 'Марвин',
+        body: '',
+        signature: 'Марвин'
+      },
+      {
+        id: 'chsv_rendy',
+        envelopeId: 'env_8',
+        weight: 1,
+        avatar: 'avatars/chsv/rendy',
+        image: 'letters/chsv/rendy',
+        sender: 'Рэнди',
+        body: '',
+        signature: 'Рэнди'
+      },
+      {
+        id: 'circ_emil',
+        envelopeId: 'env_6',
+        weight: 1,
+        avatar: 'avatars/circ/emil',
+        image: 'letters/circ/emil',
+        sender: 'Эмиль',
+        body: '',
+        signature: 'Эмиль'
+      },
+      {
+        id: 'circ_maestro',
+        envelopeId: 'env_6',
+        weight: 1,
+        avatar: 'avatars/circ/maestro',
+        image: 'letters/circ/maestro',
+        sender: 'Маэстро',
+        body: '',
+        signature: 'Маэстро'
+      },
+      {
+        id: 'circ_noel',
+        envelopeId: 'env_6',
+        weight: 1,
+        avatar: 'avatars/circ/noel',
+        image: 'letters/circ/noel',
+        sender: 'Ноэль',
+        body: '',
+        signature: 'Ноэль'
+      },
+      {
+        id: 'circ_simon',
+        envelopeId: 'env_6',
+        weight: 1,
+        avatar: 'avatars/circ/simon',
+        image: 'letters/circ/simon',
+        sender: 'Саймон',
+        body: '',
+        signature: 'Саймон'
+      },
+      {
+        id: 'circ_stefan',
+        envelopeId: 'env_6',
+        weight: 1,
+        avatar: 'avatars/circ/stefan',
+        image: 'letters/circ/stefan',
+        sender: 'Стефан',
+        body: '',
+        signature: 'Стефан'
+      },
+      {
+        id: 'menodora_aid',
+        envelopeId: 'env_5',
+        weight: 1,
+        avatar: 'avatars/menodora/aid',
+        image: 'letters/menodora/aid',
+        sender: 'Аид',
+        body: '',
+        signature: 'Аид'
+      },
+      {
+        id: 'menodora_ayaks',
+        envelopeId: 'env_5',
+        weight: 1,
+        avatar: 'avatars/menodora/ayaks',
+        image: 'letters/menodora/ayaks',
+        sender: 'Аякс',
+        body: '',
+        signature: 'Аякс'
+      },
+      {
+        id: 'menodora_gektor',
+        envelopeId: 'env_5',
+        weight: 1,
+        avatar: 'avatars/menodora/gektor',
+        image: 'letters/menodora/gektor',
+        sender: 'Гектор',
+        body: '',
+        signature: 'Гектор'
+      },
+      {
+        id: 'menodora_gipnos',
+        envelopeId: 'env_5',
+        weight: 1,
+        avatar: 'avatars/menodora/gipnos',
+        image: 'letters/menodora/gipnos',
+        sender: 'Гипнос',
+        body: '',
+        signature: 'Гипнос'
+      },
+      {
+        id: 'menodora_laert',
+        envelopeId: 'env_5',
+        weight: 1,
+        avatar: 'avatars/menodora/laert',
+        image: 'letters/menodora/laert',
+        sender: 'Лаэрт',
+        body: '',
+        signature: 'Лаэрт'
+      },
+      {
+        id: 'menodora_odd',
+        envelopeId: 'env_5',
+        weight: 1,
+        avatar: 'avatars/menodora/odd',
+        image: 'letters/menodora/odd',
+        sender: 'Одд',
+        body: '',
+        signature: 'Одд'
+      },
+      {
+        id: 'menodora_tanatos',
+        envelopeId: 'env_5',
+        weight: 1,
+        avatar: 'avatars/menodora/tanatos',
+        image: 'letters/menodora/tanatos',
+        sender: 'Танатос',
+        body: '',
+        signature: 'Танатос'
+      },
+      {
+        id: 'norma_armand',
+        envelopeId: 'env_7',
+        weight: 1,
+        avatar: 'avatars/norma/armand',
+        image: 'letters/norma/armand',
+        sender: 'Арманд',
+        body: '',
+        signature: 'Арманд'
+      },
+      {
+        id: 'norma_dante',
+        envelopeId: 'env_7',
+        weight: 1,
+        avatar: 'avatars/norma/dante',
+        image: 'letters/norma/dante',
+        sender: 'Данте',
+        body: '',
+        signature: 'Данте'
+      },
+      {
+        id: 'norma_demian',
+        envelopeId: 'env_7',
+        weight: 1,
+        avatar: 'avatars/norma/demian',
+        image: 'letters/norma/demian',
+        sender: 'Демиан',
+        body: '',
+        signature: 'Демиан'
+      },
+      {
+        id: 'norma_ensel',
+        envelopeId: 'env_7',
+        weight: 1,
+        avatar: 'avatars/norma/ensel',
+        image: 'letters/norma/ensel',
+        sender: 'Энсель',
+        body: '',
+        signature: 'Энсель'
+      },
+      {
+        id: 'norma_genri',
+        envelopeId: 'env_7',
+        weight: 1,
+        avatar: 'avatars/norma/genri',
+        image: 'letters/norma/genri',
+        sender: 'Генри',
+        body: '',
+        signature: 'Генри'
+      },
+      {
+        id: 'norma_karefur',
+        envelopeId: 'env_7',
+        weight: 1,
+        avatar: 'avatars/norma/karefur',
+        image: 'letters/norma/karefur',
+        sender: 'Карефур',
+        body: '',
+        signature: 'Карефур'
+      },
+      {
+        id: 'orp_bezil',
+        envelopeId: 'env_4',
+        weight: 1,
+        avatar: 'avatars/orp/bezil',
+        image: 'letters/orp/bezil',
+        sender: 'Бэзил',
+        body: '',
+        signature: 'Бэзил'
+      },
+      {
+        id: 'orp_dzherald',
+        envelopeId: 'env_4',
+        weight: 1,
+        avatar: 'avatars/orp/dzherald',
+        image: 'letters/orp/dzherald',
+        sender: 'Джеральд',
+        body: '',
+        signature: 'Джеральд'
+      },
+      {
+        id: 'orp_elliot',
+        envelopeId: 'env_4',
+        weight: 1,
+        avatar: 'avatars/orp/elliot',
+        image: 'letters/orp/elliot',
+        sender: 'Эллиот',
+        body: '',
+        signature: 'Эллиот'
+      },
+      {
+        id: 'orp_hyugo',
+        envelopeId: 'env_4',
+        weight: 1,
+        avatar: 'avatars/orp/hyugo',
+        image: 'letters/orp/hyugo',
+        sender: 'Хьюго',
+        body: '',
+        signature: 'Хьюго'
+      },
+      {
+        id: 'orp_martin',
+        envelopeId: 'env_4',
+        weight: 1,
+        avatar: 'avatars/orp/martin',
+        image: 'letters/orp/martin',
+        sender: 'Мартин',
+        body: '',
+        signature: 'Мартин'
+      },
+      {
+        id: 'skazky_bard',
+        envelopeId: 'env_1',
+        weight: 1,
+        avatar: 'avatars/skazky/bard',
+        image: 'letters/skazky/bard',
+        sender: 'Бард',
+        body: '',
+        signature: 'Бард'
+      },
+      {
+        id: 'skazky_chudovische',
+        envelopeId: 'env_1',
+        weight: 1,
+        avatar: 'avatars/skazky/chudovische',
+        image: 'letters/skazky/chudovische',
+        sender: 'Чудовище',
+        body: '',
+        signature: 'Чудовище'
+      },
+      {
+        id: 'skazky_mordred',
+        envelopeId: 'env_1',
+        weight: 1,
+        avatar: 'avatars/skazky/mordred',
+        image: 'letters/skazky/mordred',
+        sender: 'Мордред',
+        body: '',
+        signature: 'Мордред'
+      },
+      {
+        id: 'skazky_shen',
+        envelopeId: 'env_1',
+        weight: 1,
+        avatar: 'avatars/skazky/shen',
+        image: 'letters/skazky/shen',
+        sender: 'Шэнь',
+        body: '',
+        signature: 'Шэнь'
+      },
+      {
+        id: 'skazky_tshen',
+        envelopeId: 'env_1',
+        weight: 1,
+        avatar: 'avatars/skazky/tshen',
+        image: 'letters/skazky/tshen',
+        sender: 'Цзэнь',
+        body: '',
+        signature: 'Цзэнь'
+      },
+      {
+        id: 'vot_avtarh',
+        envelopeId: 'env_9',
+        weight: 1,
+        avatar: 'avatars/vot/avtarh',
+        image: 'letters/vot/avtarh',
+        sender: 'Автарх',
+        body: '',
+        signature: 'Автарх'
+      },
+      {
+        id: 'vot_ayen',
+        envelopeId: 'env_9',
+        weight: 1,
+        avatar: 'avatars/vot/ayen',
+        image: 'letters/vot/ayen',
+        sender: 'Айен',
+        body: '',
+        signature: 'Айен'
+      },
+      {
+        id: 'vot_decian',
+        envelopeId: 'env_9',
+        weight: 1,
+        avatar: 'avatars/vot/decian',
+        image: 'letters/vot/decian',
+        sender: 'Дециан',
+        body: '',
+        signature: 'Дециан'
+      },
+      {
+        id: 'vot_kilao',
+        envelopeId: 'env_9',
+        weight: 1,
+        avatar: 'avatars/vot/kilao',
+        image: 'letters/vot/kilao',
+        sender: 'Килао',
+        body: '',
+        signature: 'Килао'
+      },
+      {
+        id: 'vot_lays',
+        envelopeId: 'env_9',
+        weight: 1,
+        avatar: 'avatars/vot/lays',
+        image: 'letters/vot/lays',
+        sender: 'Лэйс',
+        body: '',
+        signature: 'Лэйс'
+      },
+      {
+        id: 'vot_meiyo',
+        envelopeId: 'env_9',
+        weight: 1,
+        avatar: 'avatars/vot/meiyo',
+        image: 'letters/vot/meiyo',
+        sender: 'Мейо',
+        body: '',
+        signature: 'Мейо'
+      },
+      {
+        id: 'zhertva_daichi',
+        envelopeId: 'env_2',
+        weight: 1,
+        avatar: 'avatars/zhertva/daichi',
+        image: 'letters/zhertva/daichi',
+        sender: 'Дайчи',
+        body: '',
+        signature: 'Дайчи'
+      },
+      {
+        id: 'zhertva_haru',
+        envelopeId: 'env_2',
+        weight: 1,
+        avatar: 'avatars/zhertva/haru',
+        image: 'letters/zhertva/haru',
+        sender: 'Хару',
+        body: '',
+        signature: 'Хару'
+      },
+      {
+        id: 'zhertva_kaito',
+        envelopeId: 'env_2',
+        weight: 1,
+        avatar: 'avatars/zhertva/kaito',
+        image: 'letters/zhertva/kaito',
+        sender: 'Кайто',
+        body: '',
+        signature: 'Кайто'
+      },
+      {
+        id: 'zhertva_leon',
+        envelopeId: 'env_2',
+        weight: 1,
+        avatar: 'avatars/zhertva/leon',
+        image: 'letters/zhertva/leon',
+        sender: 'Леон',
+        body: '',
+        signature: 'Леон'
+      },
+      {
+        id: 'zhertva_sedeo',
+        envelopeId: 'env_2',
+        weight: 1,
+        avatar: 'avatars/zhertva/sedeo',
+        image: 'letters/zhertva/sedeo',
+        sender: 'Седео',
+        body: '',
+        signature: 'Седео'
+      },
+      {
+        id: 'znak_katbert',
+        envelopeId: 'env_3',
+        weight: 1,
+        avatar: 'avatars/znak/katbert',
+        image: 'letters/znak/katbert',
+        sender: 'Катберт',
+        body: '',
+        signature: 'Катберт'
+      },
+      {
+        id: 'znak_odair',
+        envelopeId: 'env_3',
+        weight: 1,
+        avatar: 'avatars/znak/odair',
+        image: 'letters/znak/odair',
+        sender: 'Одэр',
+        body: '',
+        signature: 'Одэр'
+      },
+      {
+        id: 'znak_sviristel',
+        envelopeId: 'env_3',
+        weight: 1,
+        avatar: 'avatars/znak/sviristel',
+        image: 'letters/znak/sviristel',
+        sender: 'Свиристель',
+        body: '',
+        signature: 'Свиристель'
+      }
+    ];
+
+    const state = {
+      screen: 'entrance',
+      seerView: 'room',
+      recipient: 'Тебе',
+      letters: DEFAULT_LETTERS.map((l) => ({ ...l })),
+      collectedIds: [],
+      collectedTarotFiles: [],
+      unreadQueueIds: [],
+      spread: [],
+      selectedSpreadIndex: null,
+      mailboxPhase: 'idle',
+      currentLetter: null,
+      drawerTab: 'interpretation'
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.recipient) state.recipient = parsed.recipient;
+        if (Array.isArray(parsed.collectedIds)) {
+          state.collectedIds = parsed.collectedIds;
+        }
+        if (Array.isArray(parsed.collectedTarotFiles)) {
+          state.collectedTarotFiles = parsed.collectedTarotFiles;
+        }
+      } catch (e) {}
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            recipient: state.recipient,
+            letters: state.letters,
+            collectedIds: state.collectedIds,
+            collectedTarotFiles: state.collectedTarotFiles
+          })
+        );
+      } catch (e) {}
+    }
+
+    function initUnreadDeck() {
+      const collectedSet = new Set(state.collectedIds);
+      const locked = state.letters.map((l) => l.id).filter((id) => !collectedSet.has(id));
+      state.unreadQueueIds = locked.length > 0 ? locked : state.letters.map((l) => l.id);
+    }
+
+    /* Навигация между экранами */
+    function goToScreen(target) {
+      state.screen = target;
+      ['screen-entrance', 'screen-seer', 'screen-mailbox'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('screen-fade-enter');
+      });
+
+      const active = document.getElementById(`screen-${target}`);
+      active.classList.remove('hidden');
+      void active.offsetWidth;
+      active.classList.add('screen-fade-enter');
+
+      if (target === 'seer') {
+        showSeerRoom();
+      } else if (target === 'mailbox') {
+        resetMailboxStage();
+      }
+    }
+
+    /* Шаг 1: чистый фон screen_seer без слотов карт */
+    function showSeerRoom() {
+      state.seerView = 'room';
+      document.getElementById('seer-bg-room').classList.remove('hidden');
+      document.getElementById('seer-bg-table').classList.add('hidden');
+      document.getElementById('seer-table-hotspot').classList.remove('hidden');
+      document.getElementById('seer-cards-stage').classList.add('hidden');
+      document.getElementById('btn-new-spread').classList.add('hidden');
+      document.getElementById('crystal-ball-hotspot').classList.add('hidden');
+    }
+
+    /* Шаг 2: переход на screen_table_seer со слотами карт */
+    function openSeerTable() {
+      state.seerView = 'table';
+      document.getElementById('seer-bg-room').classList.add('hidden');
+      document.getElementById('seer-bg-table').classList.remove('hidden');
+      document.getElementById('seer-table-hotspot').classList.add('hidden');
+      document.getElementById('seer-cards-stage').classList.remove('hidden');
+      document.getElementById('btn-new-spread').classList.remove('hidden');
+      document.getElementById('crystal-ball-hotspot').classList.remove('hidden');
+      if (state.spread.length === 0) {
+        triggerSpreadAnimation();
+      }
+    }
+
+    /* Кнопка «Назад»: со стола возвращает к Провидцу, а от Провидца — на главный экран */
+    function goBackFromSeer() {
+      if (state.seerView === 'table') {
+        showSeerRoom();
+      } else {
+        goToScreen('entrance');
+      }
+    }
+
+    /* Расклад Таро и 3D-переворот */
+    function drawThreeArcana() {
+      const pool = [...MAJOR_ARCANA];
+      const out = [];
+      for (let i = 0; i < 3; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        out.push({
+          card: pool.splice(idx, 1)[0],
+          positionLabel: POSITIONS[i],
+          revealed: false
+        });
+      }
+      return out;
+    }
+
+    function triggerSpreadAnimation() {
+      const waveEl = document.getElementById('wave-overlay');
+      waveEl.classList.remove('hidden');
+      const bar = waveEl.querySelector('div');
+      bar.classList.remove('animate-wave-sweep');
+      void bar.offsetWidth;
+      bar.classList.add('animate-wave-sweep');
+
+      state.spread = drawThreeArcana();
+      state.selectedSpreadIndex = null;
+      document.getElementById('active-card-panel').classList.add('hidden');
+      renderSpreadTable();
+
+      setTimeout(() => waveEl.classList.add('hidden'), 950);
+    }
+
+    function renderSpreadTable() {
+      const grid = document.getElementById('cards-table-grid');
+      grid.innerHTML = '';
+
+      state.spread.forEach((item, index) => {
+        const slot = document.createElement('div');
+        slot.className = `tarot-slot cursor-pointer ${item.revealed ? 'is-flipped' : ''}`;
+        slot.onclick = () => onSpreadCardTap(index);
+
+        slot.innerHTML = `
+          <div class="tarot-inner">
+            <!-- Рубашка карты Таро -->
+            <div class="tarot-face bg-gradient-to-b from-[#6E1E28] to-[#3E0513] border-2 border-[#F6BE5A] shadow-xl flex flex-col items-center justify-between p-2 text-center overflow-hidden">
+              <img
+                src="cards/card_back.png"
+                data-fallback="cards/card_back.png,cards/card_back.jpg,cards/card_back.jpeg,cards/card_back.webp,card_back.png"
+                alt=""
+                onerror="handleSmartImgError(this)"
+                class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              />
+              <span class="relative z-10 text-[9px] uppercase tracking-wider text-[#F6BE5A]/85 drop-shadow">${item.positionLabel.split('·')[0]}</span>
+              <div class="relative z-10 w-12 h-12 rounded-full border border-[#F6BE5A]/75 flex items-center justify-center bg-[#1F1524]/45">
+                <span class="text-xl text-[#F6BE5A]">✦</span>
+              </div>
+            </div>
+
+            <!-- Лицевая сторона карты -->
+            <div class="tarot-face tarot-front bg-transparent border-2 ${
+              state.selectedSpreadIndex === index ? 'border-[#F6BE5A] ring-2 ring-[#F6BE5A]' : 'border-transparent'
+            } shadow-xl flex flex-col items-center justify-center overflow-hidden">
+              <img
+                src="cards/${item.card.file}.png"
+                data-fallback="cards/${item.card.file}.png,cards/${item.card.file}.jpg,cards/${item.card.file}.jpeg,cards/${item.card.file}.webp"
+                alt="${escapeHtml(item.card.name)}"
+                onerror="handleSmartImgError(this)"
+                class="w-full h-full object-contain pointer-events-none rounded-[12px]"
+              />
+              <div class="smart-fallback-svg hidden w-full h-full bg-[#EBE6D1] text-[#2B171E] flex flex-col items-center justify-between p-2 text-center">
+                <span class="text-[11px] font-bold text-[#6E1E28]">${item.card.num}</span>
+                <div class="px-1">
+                  <div class="font-serif-display text-base font-bold leading-tight text-[#52071A]">${escapeHtml(item.card.name)}</div>
+                  <div class="text-[9px] text-[#3F6A4A] font-semibold mt-0.5">✦ Открыто</div>
+                </div>
+                <span class="text-[9px] text-[#2B171E]/85 truncate max-w-full">${item.positionLabel.split('·')[1] || ''}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(slot);
+      });
+    }
+
+    function onSpreadCardTap(index) {
+      const entry = state.spread[index];
+      if (!entry) return;
+      entry.revealed = true;
+      state.selectedSpreadIndex = index;
+
+      if (!state.collectedTarotFiles.includes(entry.card.file)) {
+        state.collectedTarotFiles.push(entry.card.file);
+        persistState();
+        updateCounters();
+      }
+
+      renderSpreadTable();
+
+      const panel = document.getElementById('active-card-panel');
+      document.getElementById('active-card-position').textContent = entry.positionLabel;
+      document.getElementById('active-card-title').textContent = `${entry.card.num} · ${entry.card.name}`;
+      document.getElementById('active-card-meaning').textContent = entry.card.meaning;
+      panel.classList.remove('hidden');
+    }
+
+    /* Логика Почтового ящика */
+    function resetMailboxStage() {
+      state.mailboxPhase = 'idle';
+      state.currentLetter = null;
+      document.getElementById('mailbox-stage').classList.remove('hidden');
+      document.getElementById('envelope-stage').classList.add('hidden');
+      document.getElementById('envelope-stage').classList.remove('flex');
+      document.getElementById('letter-stage').classList.add('hidden');
+      document.getElementById('letter-card-el').classList.remove('animate-fly-archive');
+      document.getElementById('mailbox-hint').textContent = 'Нажми на золотой флажок, чтобы достать письмо ✦';
+      updateCounters();
+    }
+
+    function getEnvelopeStyle(envelopeId) {
+      return ENVELOPE_STYLES.find((e) => e.id === envelopeId) || ENVELOPE_STYLES[0];
+    }
+
+    function pickNextLetter() {
+      const pool = state.letters;
+      const collectedSet = new Set(state.collectedIds);
+      const rareEnvIds = new Set(['env_10', 'env_11', 'env_12']);
+
+      // Взвешенный случайный выбор:
+      // — обычные письма имеют базовый вес 1
+      // — редкие конверты (envelope_10, envelope_11, envelope_12) выпадают реже всех (вес 0.25)
+      // — уже открытые письма имеют слегка повышенный вес (×1.5)
+      const weights = pool.map((l) => {
+        const baseWeight = rareEnvIds.has(l.envelopeId)
+          ? 0.25
+          : Math.max(0.01, Number(l.weight) || 1);
+        return collectedSet.has(l.id) ? baseWeight * 1.5 : baseWeight;
+      });
+      const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+      let roll = Math.random() * totalWeight;
+      let chosen = pool[pool.length - 1];
+
+      for (let i = 0; i < pool.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) {
+          chosen = pool[i];
+          break;
+        }
+      }
+
+      return { ...chosen, envStyle: getEnvelopeStyle(chosen.envelopeId) };
+    }
+
+    function handleMailboxTap() {
+      if (state.mailboxPhase !== 'idle') return;
+      state.mailboxPhase = 'opening';
+
+      const svg = document.getElementById('mailbox-hero-svg');
+      svg.classList.remove('animate-mailbox-glow');
+      void svg.offsetWidth;
+      svg.classList.add('animate-mailbox-glow');
+      document.getElementById('mailbox-hint').textContent = 'Ящик светится золотыми искрами...';
+
+      const drawn = pickNextLetter();
+      state.currentLetter = drawn;
+
+      setTimeout(() => {
+        state.mailboxPhase = 'envelope';
+        document.getElementById('mailbox-stage').classList.add('hidden');
+
+        const envBox = document.getElementById('envelope-visual');
+        const env = drawn.envStyle;
+        envBox.style.background = 'transparent';
+        envBox.innerHTML = `
+          <img
+            src="${env.imgCandidates.split(',')[0]}"
+            data-fallback="${env.imgCandidates}"
+            alt="Конверт"
+            onerror="handleSmartImgError(this)"
+            class="w-full h-auto object-contain block pointer-events-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.65)]"
+          />
+          <div class="smart-fallback-svg hidden w-[290px] min-h-[175px] rounded-2xl p-5 border-2 border-[#F6BE5A] shadow-2xl flex flex-col items-center justify-center" style="background:${env.bg}">
+            <span class="text-4xl">${env.emblem}</span>
+          </div>
+        `;
+
+        const envStage = document.getElementById('envelope-stage');
+        envStage.classList.remove('hidden');
+        envStage.classList.add('flex');
+      }, 650);
+    }
+
+    /* Устанавливает аватарку персонажа с умным перебором расширений */
+    function setCharacterAvatar(imgEl, avatarBase) {
+      if (!imgEl) return;
+      if (!avatarBase) {
+        imgEl.classList.add('hidden');
+        imgEl.style.display = 'none';
+        return;
+      }
+      const baseVariants = [avatarBase];
+      if (avatarBase.endsWith('chudovische')) {
+        const dir = avatarBase.slice(0, avatarBase.lastIndexOf('/') + 1);
+        baseVariants.push(`${dir}chudovishe`, `${dir}chudovishche`, `${dir}Chudovische`, `${dir}beast`);
+      }
+      const exts = ['.png', '.PNG', '.jpg', '.JPG', '.jpeg', '.JPEG', '.webp', '.WEBP'];
+      const candidates = [];
+      for (const base of baseVariants) {
+        for (const ext of exts) {
+          candidates.push(`${base}${ext}`);
+        }
+      }
+      imgEl.classList.remove('hidden');
+      imgEl.style.display = 'block';
+      imgEl.setAttribute('data-try-idx', '0');
+      imgEl.setAttribute('data-fallback', candidates.join(','));
+      imgEl.onerror = function () { handleSmartImgError(this); };
+      imgEl.src = candidates[0];
+    }
+
+    /* Отображает письмо как готовую картинку (если задано letter.image) или как текстовый бланк */
+    function populateLetterView(letter, ids) {
+      const cardEl = document.getElementById(ids.card);
+      const avatarEl = document.getElementById(ids.avatar);
+      const imgEl = document.getElementById(ids.image);
+      const textWrap = document.getElementById(ids.textWrap);
+
+      setCharacterAvatar(avatarEl, letter.avatar);
+
+      if (letter.image) {
+        const candidates = [
+          `${letter.image}.jpg`,
+          `${letter.image}.JPG`,
+          `${letter.image}.jpeg`,
+          `${letter.image}.JPEG`,
+          `${letter.image}.png`,
+          `${letter.image}.PNG`,
+          `${letter.image}.webp`,
+          `${letter.image}.WEBP`
+        ];
+        if (cardEl) {
+          cardEl.classList.remove('px-6', 'py-6');
+          cardEl.classList.add('p-0');
+        }
+        if (textWrap) textWrap.classList.add('hidden');
+        if (imgEl) {
+          imgEl.classList.remove('hidden');
+          imgEl.style.display = 'block';
+          imgEl.setAttribute('data-try-idx', '0');
+          imgEl.setAttribute('data-fallback', candidates.join(','));
+          imgEl.onerror = function () {
+            const listRaw = this.getAttribute('data-fallback') || '';
+            const list = listRaw.split(',').map((s) => s.trim()).filter(Boolean);
+            const tried = parseInt(this.getAttribute('data-try-idx') || '0', 10);
+            if (tried < list.length) {
+              this.setAttribute('data-try-idx', String(tried + 1));
+              const nextSrc = list[tried];
+              if (this.getAttribute('src') !== nextSrc) {
+                this.src = nextSrc;
+                return;
+              }
+              this.onerror();
+              return;
+            }
+            // Если картинка письма не найдена — показываем красивый текстовый бланк вместо пустой полоски
+            this.classList.add('hidden');
+            this.style.display = 'none';
+            if (cardEl) {
+              cardEl.classList.remove('p-0');
+              cardEl.classList.add('px-6', 'py-6');
+            }
+            if (textWrap) {
+              textWrap.classList.remove('hidden');
+              document.getElementById(ids.sender).textContent = letter.sender;
+              document.getElementById(ids.recipient).textContent = state.recipient;
+              document.getElementById(ids.body).textContent =
+                letter.body || 'Праздничное письмо из этой коллекции уже в пути. С наступающим Новым годом!';
+              document.getElementById(ids.signature).textContent = letter.signature;
+            }
+          };
+          imgEl.src = candidates[0];
+        }
+      } else {
+        if (cardEl) {
+          cardEl.classList.remove('p-0');
+          cardEl.classList.add('px-6', 'py-6');
+        }
+        if (imgEl) {
+          imgEl.classList.add('hidden');
+          imgEl.style.display = 'none';
+        }
+        if (textWrap) textWrap.classList.remove('hidden');
+        document.getElementById(ids.sender).textContent = letter.sender;
+        document.getElementById(ids.recipient).textContent = state.recipient;
+        document.getElementById(ids.body).textContent = letter.body;
+        document.getElementById(ids.signature).textContent = letter.signature;
+      }
+    }
+
+    function openEnvelopeLetter() {
+      if (!state.currentLetter || state.mailboxPhase === 'letter') return;
+      state.mailboxPhase = 'letter';
+
+      const envStage = document.getElementById('envelope-stage');
+      if (envStage) {
+        envStage.classList.add('hidden');
+        envStage.classList.remove('flex');
+      }
+
+      try {
+        populateLetterView(state.currentLetter, {
+          card: 'letter-card-el',
+          avatar: 'letter-avatar',
+          image: 'letter-image-el',
+          textWrap: 'letter-text-content',
+          sender: 'letter-sender',
+          recipient: 'letter-recipient',
+          body: 'letter-body',
+          signature: 'letter-signature'
+        });
+      } catch (e) {
+        console.error('Ошибка при открытии письма:', e);
+      }
+
+      const cardEl = document.getElementById('letter-card-el');
+      if (cardEl) cardEl.classList.remove('animate-fly-archive');
+      const letterStage = document.getElementById('letter-stage');
+      if (letterStage) letterStage.classList.remove('hidden');
+    }
+
+    function sendLetterToArchive() {
+      if (state.mailboxPhase !== 'letter' || !state.currentLetter) return;
+      document.getElementById('letter-card-el').classList.add('animate-fly-archive');
+
+      if (!state.collectedIds.includes(state.currentLetter.id)) {
+        state.collectedIds.push(state.currentLetter.id);
+        persistState();
+      }
+      updateCounters();
+
+      setTimeout(() => {
+        document.getElementById('letter-stage').classList.add('hidden');
+        resetMailboxStage();
+        document.getElementById('mailbox-hint').textContent = 'Письмо хранится в Архиве Шатра';
+      }, 560);
+    }
+
+    function updateCounters() {
+      const collected = state.collectedIds.length;
+      const total = state.letters.length;
+      const badge = document.getElementById('archive-badge');
+      if (badge) badge.textContent = `${collected}/${total}`;
+      const drawerCount = document.getElementById('drawer-archive-count');
+      if (drawerCount) drawerCount.textContent = `${collected}/${total}`;
+      const tarotCount = document.getElementById('drawer-tarot-count');
+      if (tarotCount) tarotCount.textContent = `${state.collectedTarotFiles.length}/${MAJOR_ARCANA.length}`;
+      const inlineCount = document.getElementById('mailbox-collected-inline');
+      if (inlineCount) inlineCount.textContent = String(collected);
+    }
+
+    /* Панель «Толкование и Архив пожеланий» */
+    function openDrawer(tab = 'interpretation') {
+      state.drawerTab = tab;
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      switchDrawerTab(tab);
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+    }
+
+    function closeDrawerOnBackdrop(e) {
+      if (e.target.id === 'drawer-backdrop') closeDrawer();
+    }
+
+    function switchDrawerTab(tab) {
+      state.drawerTab = tab;
+      const b1 = document.getElementById('tab-btn-interpretation');
+      const bTarot = document.getElementById('tab-btn-tarot');
+      const b2 = document.getElementById('tab-btn-archive');
+
+      const activeCls = 'py-2 px-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer bg-[#6E1E28] text-[#F6BE5A] border border-[#F6BE5A]';
+      const inactiveCls = 'py-2 px-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer bg-transparent text-[#EBE6D1]/75 border border-transparent hover:border-[#F6BE5A]/30';
+
+      if (b1) b1.className = tab === 'interpretation' ? activeCls : inactiveCls;
+      if (bTarot) bTarot.className = tab === 'tarot' ? activeCls : inactiveCls;
+      if (b2) b2.className = tab === 'archive' ? activeCls : inactiveCls;
+
+      if (tab === 'interpretation') {
+        renderInterpretationTab();
+      } else if (tab === 'tarot') {
+        renderTarotCollectionTab();
+      } else {
+        renderArchiveGridTab();
+      }
+    }
+
+    /* Вкладка «Толкование» — только 3 карты текущего расклада с пожеланиями */
+    function renderInterpretationTab() {
+      const body = document.getElementById('drawer-body');
+      if (state.spread.length === 0) {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-[#140C18] border border-[#F6BE5A]/35 p-5 text-center text-xs text-[#EBE6D1]/85">
+            Расклад ещё не выложен. Зайдите к Провидцу, чтобы открыть 3 Старших Аркана.
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = state.spread
+        .map((item) => {
+          const title = item.revealed ? `${item.card.num} · ${item.card.name}` : 'Карта рубашкой вверх';
+          const text = item.revealed
+            ? item.card.meaning
+            : 'Переверните карту на столе Провидца, чтобы прочесть её трактовку и пожелание.';
+          const wish = item.revealed
+            ? `<div class="mt-2 pt-2 border-t border-[#F6BE5A]/20 font-script-hand text-lg text-[#F6BE5A]">«${escapeHtml(item.card.wish)}»</div>`
+            : '';
+
+          const imgSrc = item.revealed ? `cards/${item.card.file}.png` : 'cards/card_back.png';
+          const imgFallback = item.revealed
+            ? `cards/${item.card.file}.png,cards/${item.card.file}.jpg,cards/${item.card.file}.jpeg,cards/${item.card.file}.webp`
+            : 'cards/card_back.png,cards/card_back.jpg,cards/card_back.jpeg,cards/card_back.webp,card_back.png';
+          const safeTitle = escapeHtml(title).replace(/'/g, '&#39;');
+
+          return `
+            <div class="rounded-2xl bg-[#140C18]/95 border border-[#F6BE5A]/45 p-3.5 flex items-start gap-3">
+              <div class="flex-1 min-w-0">
+                <div class="text-[10px] uppercase tracking-wider text-[#3F6A4A] font-semibold">${escapeHtml(item.positionLabel)}</div>
+                <div class="font-serif-display text-xl font-bold text-[#EBE6D1] mt-0.5">${escapeHtml(title)}</div>
+                <p class="text-xs leading-relaxed text-[#EBE6D1]/90 mt-1">${escapeHtml(text)}</p>
+                ${wish}
+              </div>
+              <button
+                type="button"
+                onclick="openTarotZoomModal('${imgSrc}', '${imgFallback}', '${safeTitle}')"
+                class="shrink-0 w-[68px] h-[102px] rounded-xl overflow-hidden border border-[#F6BE5A]/65 hover:border-[#F6BE5A] bg-[#1F1524] shadow-md flex items-center justify-center cursor-pointer transition transform hover:scale-[1.04]"
+                title="Открыть карту крупнее"
+              >
+                <img
+                  src="${imgSrc}"
+                  data-fallback="${imgFallback}"
+                  alt="${escapeHtml(title)}"
+                  onerror="handleSmartImgError(this)"
+                  class="w-full h-full object-cover pointer-events-none"
+                />
+                <div class="smart-fallback-svg hidden text-lg text-[#F6BE5A]">✦</div>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /* Крупный просмотр карты Таро в модалке */
+    function openTarotZoomModal(src, fallback, title) {
+      const modal = document.getElementById('tarot-zoom-modal');
+      const img = document.getElementById('tarot-zoom-img');
+      const titleEl = document.getElementById('tarot-zoom-title');
+      if (!modal || !img || !titleEl) return;
+
+      img.style.display = '';
+      img.setAttribute('data-try-idx', '0');
+      img.setAttribute('data-fallback', fallback);
+      img.src = src;
+
+      const parent = img.parentElement;
+      if (parent) {
+        const fallbackSvg = parent.querySelector('.smart-fallback-svg');
+        if (fallbackSvg) fallbackSvg.classList.add('hidden');
+      }
+
+      titleEl.textContent = title;
+      modal.classList.remove('hidden');
+    }
+
+    function closeTarotZoomModal() {
+      const modal = document.getElementById('tarot-zoom-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function closeTarotZoomModalOnBackdrop(e) {
+      if (e.target.id === 'tarot-zoom-modal') closeTarotZoomModal();
+    }
+
+    /* Вкладка «Письма» — сетка всех конвертов */
+    function renderArchiveGridTab() {
+      const body = document.getElementById('drawer-body');
+      const collectedCount = state.collectedIds.length;
+      const total = state.letters.length;
+      const pct = Math.round((collectedCount / total) * 100);
+
+      const slotsHtml = state.letters
+        .map((letter, idx) => {
+          const isOpen = state.collectedIds.includes(letter.id);
+          const env = getEnvelopeStyle(letter.envelopeId);
+          const tilt = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+
+          if (!isOpen) {
+            return `
+              <div
+                class="relative rounded-2xl p-3 border-2 border-dashed border-[#F6BE5A]/30 bg-[#140C18] opacity-60 min-h-[126px] flex flex-col items-center justify-center text-center gap-1.5"
+              >
+                <span class="text-xl opacity-70">🔒</span>
+                <span class="text-[11px] font-semibold text-[#EBE6D1]/50">???</span>
+              </div>
+            `;
+          }
+
+          return `
+            <button
+              onclick="openArchivedLetter('${letter.id}')"
+              class="group relative text-left rounded-2xl p-3 border-2 border-[#F6BE5A] shadow-xl transition transform hover:scale-[1.03] hover:rotate-0 ${tilt} cursor-pointer min-h-[126px] flex flex-col justify-between overflow-hidden"
+              style="background: ${env.bg}"
+            >
+              <img
+                src="${env.imgCandidates.split(',')[0]}"
+                data-fallback="${env.imgCandidates}"
+                alt=""
+                onerror="handleSmartImgError(this)"
+                class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-95 transition pointer-events-none"
+              />
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="text-[9px] uppercase tracking-wider font-semibold text-[#F6BE5A] drop-shadow">Открыт</span>
+              </div>
+              <div class="relative z-10">
+                <div class="font-serif-display text-lg font-bold text-[#EBE6D1] leading-tight drop-shadow">${escapeHtml(letter.sender)}</div>
+                <div class="text-[10px] text-[#FFF3C4]/90 mt-0.5 drop-shadow">Читать письмо →</div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-[#140C18] border border-[#F6BE5A]/35 p-3">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-[#EBE6D1]">Собрано конвертов: <span class="text-[#F6BE5A]">${collectedCount} из ${total}</span></span>
+            <span class="text-[11px] text-[#F6BE5A]">${pct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#2A1B33] overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-[#6E1E28] to-[#F6BE5A] transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          ${slotsHtml}
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button
+            onclick="closeDrawer(); goToScreen('mailbox');"
+            class="flex-1 py-2 rounded-xl bg-[#6E1E28] hover:bg-[#8A2634] border border-[#F6BE5A] text-xs font-semibold text-[#F6BE5A] cursor-pointer"
+          >К почтовому ящику ✦</button>
+          <button
+            onclick="resetArchiveProgress()"
+            class="px-3 py-2 rounded-xl bg-[#140C18] border border-[#F6BE5A]/40 text-xs text-[#EBE6D1]/80 hover:text-[#F6BE5A] cursor-pointer"
+          >Сбросить</button>
+        </div>
+      `;
+    }
+
+    /* Коллекция всех открытых карт Таро */
+    function renderTarotCollectionTab() {
+      const body = document.getElementById('drawer-body');
+      const collectedSet = new Set(state.collectedTarotFiles);
+      const count = collectedSet.size;
+      const total = MAJOR_ARCANA.length;
+      const pct = Math.round((count / total) * 100);
+
+      const cardsHtml = MAJOR_ARCANA.map((card) => {
+        const isOpen = collectedSet.has(card.file);
+        const title = `${card.num} · ${card.name}`;
+        const imgSrc = `cards/${card.file}.png`;
+        const imgFallback = `cards/${card.file}.png,cards/${card.file}.jpg,cards/${card.file}.jpeg,cards/${card.file}.webp`;
+
+        if (isOpen) {
+          return `
+            <button
+              type="button"
+              onclick="openTarotZoomModal('${imgSrc}', '${imgFallback}', '${escapeHtml(title).replace(/'/g, '&#39;')}')"
+              class="group flex flex-col items-center gap-1.5 text-center cursor-pointer"
+              title="Увеличить карту ${escapeHtml(card.name)}"
+            >
+              <div class="w-full aspect-[2/3] rounded-xl overflow-hidden border border-[#F6BE5A]/75 group-hover:border-[#F6BE5A] bg-[#1F1524] shadow-lg transition transform group-hover:scale-[1.04]">
+                <img
+                  src="${imgSrc}"
+                  data-fallback="${imgFallback}"
+                  alt="${escapeHtml(title)}"
+                  onerror="handleSmartImgError(this)"
+                  class="w-full h-full object-cover pointer-events-none"
+                />
+                <div class="smart-fallback-svg hidden w-full h-full flex items-center justify-center text-lg text-[#F6BE5A]">✦</div>
+              </div>
+              <span class="text-[10px] leading-tight font-semibold text-[#EBE6D1]/95 line-clamp-2">${escapeHtml(card.num)} · ${escapeHtml(card.name)}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="flex flex-col items-center gap-1.5 text-center opacity-55">
+            <div class="w-full aspect-[2/3] rounded-xl overflow-hidden border border-dashed border-[#F6BE5A]/35 bg-[#140C18] flex flex-col items-center justify-center">
+              <span class="text-base opacity-70">🔒</span>
+            </div>
+            <span class="text-[10px] leading-tight text-[#EBE6D1]/50">${escapeHtml(card.num)} · ???</span>
+          </div>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-[#140C18] border border-[#F6BE5A]/35 p-3">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-[#EBE6D1]">Открыто карт: <span class="text-[#F6BE5A]">${count} из ${total}</span></span>
+            <span class="text-[11px] text-[#F6BE5A]">${pct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#2A1B33] overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-[#6E1E28] to-[#F6BE5A] transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 pt-1">
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    function goToMailboxFromLocked() {
+      closeDrawer();
+      goToScreen('mailbox');
+    }
+
+    function openArchivedLetter(letterId) {
+      const letter = state.letters.find((l) => l.id === letterId);
+      if (!letter) return;
+
+      populateLetterView(letter, {
+        card: 'arch-modal-card',
+        avatar: 'arch-modal-avatar',
+        image: 'arch-modal-image',
+        textWrap: 'arch-modal-text-content',
+        sender: 'arch-modal-sender',
+        recipient: 'arch-modal-recipient',
+        body: 'arch-modal-body',
+        signature: 'arch-modal-signature'
+      });
+      document.getElementById('archive-letter-modal').classList.remove('hidden');
+    }
+
+    function closeArchiveLetterModal() {
+      document.getElementById('archive-letter-modal').classList.add('hidden');
+    }
+
+    function closeArchiveLetterModalOnBackdrop(e) {
+      if (e.target.id === 'archive-letter-modal') closeArchiveLetterModal();
+    }
+
+    /* Настройки и сброс архива */
+    function openConfigModal() {
+      document.getElementById('cfg-recipient').value = state.recipient;
+      document.getElementById('cfg-letters-json').value = JSON.stringify(state.letters, null, 2);
+      document.getElementById('config-modal').classList.remove('hidden');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('config-modal').classList.add('hidden');
+    }
+
+    function saveConfigModal() {
+      const val = document.getElementById('cfg-recipient').value.trim();
+      state.recipient = val || 'Тебе';
+      try {
+        const parsed = JSON.parse(document.getElementById('cfg-letters-json').value);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          state.letters = parsed;
+          initUnreadDeck();
+        }
+        persistState();
+        updateCounters();
+        closeConfigModal();
+      } catch (e) {
+        const area = document.getElementById('cfg-letters-json');
+        area.classList.add('border-red-400');
+        setTimeout(() => area.classList.remove('border-red-400'), 900);
+      }
+    }
+
+    function resetArchiveProgress() {
+      state.collectedIds = [];
+      initUnreadDeck();
+      persistState();
+      updateCounters();
+      if (state.drawerTab === 'archive') {
+        renderArchiveGridTab();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* Мягкий падающий снег и золотые искры (Canvas) */
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = 0;
+      let h = 0;
+      let flakes = [];
+      let dust = [];
+      let tick = 0;
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        w = canvas.width = rect.width;
+        h = canvas.height = rect.height;
+      }
+
+      function createFlakes() {
+        flakes = Array.from({ length: 78 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.6 + 1.0,
+          vy: Math.random() * 0.75 + 0.35,
+          vx: (Math.random() - 0.5) * 0.45,
+          gold: Math.random() > 0.78,
+          alpha: Math.random() * 0.65 + 0.35
+        }));
+
+        // Волшебная пыль и мерцающие звёздочки для экрана Провидца
+        dust = Array.from({ length: 52 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.0 + 0.7,
+          vy: -(Math.random() * 0.28 + 0.08),
+          vx: (Math.random() - 0.5) * 0.22,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.04 + 0.02,
+          star: Math.random() > 0.75
+        }));
+      }
+
+      function draw() {
+        tick += 1;
+        ctx.clearRect(0, 0, w, h);
+        const showSnow = state.screen === 'entrance' || state.screen === 'mailbox';
+        const showSeerMagic = state.screen === 'seer';
+
+        if (showSnow) {
+          for (const f of flakes) {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = f.gold
+              ? `rgba(246, 190, 90, ${f.alpha})`
+              : `rgba(255, 250, 240, ${f.alpha})`;
+            ctx.fill();
+
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > h + 4) {
+              f.y = -4;
+              f.x = Math.random() * w;
+            }
+            if (f.x > w + 4) f.x = -4;
+            if (f.x < -4) f.x = w + 4;
+          }
+        } else if (showSeerMagic) {
+          // Мягкое пульсирующее свечение вокруг хрустального шара
+          if (state.seerView === 'room') {
+            const pulse = 0.14 + Math.sin(tick * 0.03) * 0.05;
+            const orbX = w * 0.5;
+            const orbY = h * 0.56;
+            const grad = ctx.createRadialGradient(orbX, orbY, 10, orbX, orbY, w * 0.36);
+            grad.addColorStop(0, `rgba(255, 243, 196, ${pulse + 0.08})`);
+            grad.addColorStop(0.45, `rgba(246, 190, 90, ${pulse})`);
+            grad.addColorStop(1, 'rgba(246, 190, 90, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(orbX, orbY, w * 0.36, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Парящая золотая пыль и мерцающие огоньки
+          for (const d of dust) {
+            const twinkle = 0.25 + 0.75 * Math.abs(Math.sin(d.phase + tick * d.speed));
+            ctx.save();
+            ctx.globalAlpha = twinkle;
+            ctx.fillStyle = d.star ? '#FFF3C4' : '#F6BE5A';
+            ctx.shadowColor = '#F6BE5A';
+            ctx.shadowBlur = d.star ? 10 : 6;
+
+            if (d.star) {
+              const s = d.r * 2.2;
+              ctx.beginPath();
+              ctx.moveTo(d.x, d.y - s);
+              ctx.lineTo(d.x + s * 0.28, d.y - s * 0.28);
+              ctx.lineTo(d.x + s, d.y);
+              ctx.lineTo(d.x + s * 0.28, d.y + s * 0.28);
+              ctx.lineTo(d.x, d.y + s);
+              ctx.lineTo(d.x - s * 0.28, d.y + s * 0.28);
+              ctx.lineTo(d.x - s, d.y);
+              ctx.lineTo(d.x - s * 0.28, d.y - s * 0.28);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              ctx.beginPath();
+              ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+
+            d.y += d.vy;
+            d.x += d.vx + Math.sin(tick * 0.015 + d.phase) * 0.12;
+            if (d.y < -10) {
+              d.y = h + 10;
+              d.x = Math.random() * w;
+            }
+            if (d.x > w + 10) d.x = -10;
+            if (d.x < -10) d.x = w + 10;
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      createFlakes();
+      draw();
+    }
+
+    window.addEventListener('load', () => {
+      loadSavedState();
+      initUnreadDeck();
+      updateCounters();
+      initSnowCanvas();
+    });
+  </script>
+</body>
+</html>
