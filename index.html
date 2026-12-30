@@ -457,9 +457,6 @@
   <!-- МОБИЛЬНЫЙ ФРЕЙМ 9:16 -->
   <div id="app-shell" class="phone-frame">
 
-    <!-- Живой слой падающего снега и золотых искр -->
-    <canvas id="snow-canvas" class="absolute inset-0 z-[25] pointer-events-none w-full h-full"></canvas>
-
     <!-- Верхняя панель: справа всегда круглая кнопка-шатёр со звездой -->
     <header class="absolute top-0 inset-x-0 z-30 flex items-center justify-end px-4 pt-4 pb-1 pointer-events-none">
       <!-- Правый верхний угол: Кнопка-шатёр со звездой (Толкование + Архив пожеланий) -->
@@ -2616,7 +2613,6 @@
       loadSavedState();
       initUnreadDeck();
       updateCounters();
-      initSnowCanvas();
     });
   </script>
 </body>
